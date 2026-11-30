@@ -91,9 +91,11 @@ A queued build's [details page](/builds/build-detail) shows why a resource is un
 
 ### Process cleanup warnings
 
-The agent allows 30 seconds for each `/bin/ps` process inspection during build cleanup. If inspection times out after a protected Xcode build has already completed, the agent preserves the build's original outcome, artifacts, and reports and adds a warning. Build history and Build Details show the warning.
+After a protected Xcode or Android Gradle build finishes, the agent checks for processes still running under that build. If the agent finds a process group whose ownership it cannot verify, build history shows a **Warnings** badge. Open [Build Details](/builds/build-detail#logs) and look for **Cleanup** in the build log. The entry identifies the process group and its surviving members. The agent also records the diagnostic in its own log.
 
-Protected worktree and output resources remain held until cleanup is verified. A saved checkpoint lets the agent retry verification after restarting. The warning does not turn a completed build into a failure; builds on older agents without resource protection keep their previous cleanup behavior.
+The build keeps its original status, artifacts, and reports. For example, a successful archive remains available to download. The agent leaves the unverified group running, holds the affected worktree and output resources, and retries cleanup. It can resume from a saved checkpoint after a restart.
+
+If a `/bin/ps` inspection exceeds 30 seconds, Build Details shows a separate timeout warning. The agent preserves the build result and retries inspection. These recovery rules apply to agents that support resource protection.
 
 ### Worktree Derived Data
 

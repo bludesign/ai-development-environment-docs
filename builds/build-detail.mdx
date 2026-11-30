@@ -45,7 +45,7 @@ The platform, scheme, action, destination, commit, build ID, start and finish ti
 
 While a build is **Queued**, the web page shows its resource-blocking reason when one is available, such as an active build, AI Session, worktree move, or pending merge confirmation. It starts automatically when the conflicting operation releases its protection. GraphQL clients can read the same message from `Build.blockedReason`.
 
-A process cleanup warning can appear alongside an otherwise completed build. The agent keeps the original outcome and captured artifacts while retrying cleanup verification; conflicting work remains protected until verification succeeds. See [Process cleanup warnings](/builds/builds#process-cleanup-warnings).
+A process cleanup warning appears alongside the build's original status. The agent keeps the captured artifacts and retries cleanup before releasing the worktree and output paths. See [Process cleanup warnings](/builds/builds#process-cleanup-warnings).
 
 The **Command summary** shows the exact `xcodebuild` invocation, with **Copy command summary** to reproduce it by hand. Advanced settings captured at build time are listed too; older builds may report that advanced settings were not captured.
 
@@ -63,6 +63,8 @@ Live streaming output with the same terminal controls used elsewhere in the app:
 - **Expand logs** / **Collapse logs** for a full-height view.
 
 Hook output appears in the combined build log, tagged with its pre-build or post-build phase. See [Script executions](#script-executions) for individual hook outcomes.
+
+If the warning says the agent could not verify process ownership, search the log for `[Cleanup]`. The entry shows the process group ID, whether its leader was present, and the PID, executable name, and execution-marker match for the listed processes. For example, `PID 7413 swiftlint (marker match: no)` means the agent saw a running SwiftLint process and could not confirm that it belonged to this build. The diagnostic omits command arguments, environment values, and the marker itself.
 
 ## Script executions
 
