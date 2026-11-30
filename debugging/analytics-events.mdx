@@ -110,6 +110,12 @@ Each expanded event offers a 19-color **Highlight** strip that tints the row for
 
 **Export** produces **CSV**, **Markdown**, or **PDF** from the selection, or from everything matching the current search and filters. Choose up to 30 fields — parameter paths included — and the file downloads as `observability-<YYYY-MM-DD>.<ext>` with your locale, time zone, and time format applied.
 
+### Delete older events
+
+Apply your search, quick filters, and advanced conditions, then choose **Delete older than…**. Enter a positive whole number of days (default **30**). The preview includes analytics events whose client event time falls before the displayed cutoff. An event uploaded today can qualify if the client recorded it earlier.
+
+Review the matching count and event names, then confirm the count on the **Delete** button. The total includes matching events beyond the current table page. Timeline separators are preserved.
+
 ## Collection and endpoints
 
 The header button reading **Analytics on** or **Analytics off** controls ingestion for analytics events only; console collection has its own switch. While it is off, the endpoint still validates payloads and answers `202 Accepted` without storing anything, so instrumented clients never see errors.

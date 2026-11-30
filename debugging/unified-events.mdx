@@ -75,6 +75,12 @@ Selecting a separator's checkbox in **Edit** mode selects every row between it a
   Clearing from this view is scoped to both sources. **Clear all** here deletes every console record *and* every analytics event — with **Clear with separators** additionally removing the markers. Filters are ignored. Use **Clear selected** when you want a narrower cut.
 </Warning>
 
+### Delete older timeline entries
+
+Choose **Delete older than…** and enter a positive whole number of days (default **30**). The preview covers both console logs and analytics events whose client event times fall before the cutoff. It applies the current search, quick filters, and advanced conditions, including any source filter.
+
+Check the separate console and analytics counts, and use **Load more** to inspect additional rows. Confirm the total on the **Delete** button to remove those entries from their source timelines as well. Shared separators are preserved.
+
 ## Exporting
 
 **Export** produces **CSV**, **Markdown**, or **PDF** covering both sources. Choose up to 30 fields, including the derived **Source**, **Level / Kind**, and **Detail** columns and any attribute or parameter path. The file downloads as `observability-<YYYY-MM-DD>.<ext>` with your locale, time zone, and 12h/24h preference applied, and records the search and filters that produced it.

@@ -75,6 +75,19 @@ The table loads 200 rows at a time and extends as you scroll, and an `agentRunsC
   Deleting removes the AI tool's own native session history before the local record. This cannot be undone.
 </Warning>
 
+### Delete older Sessions
+
+Set the search, agent, archive, tool, and origin filters, then choose **Delete older than…**. The sheet also respects the current app scope. Enter a positive whole number of days (default **30**) to see Sessions created before the displayed cutoff, including matches beyond the rows already loaded.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/light/sessions-cleanup-preview.png" alt="Session cleanup preview showing the age cutoff and matching sessions" />
+  <img className="hidden dark:block" src="/images/dark/sessions-cleanup-preview.png" alt="Session cleanup preview showing the age cutoff and matching sessions" />
+</Frame>
+
+Only completed, cancelled, and failed Sessions are eligible. The preview counts protected Sessions separately, including unfinished runs and those already queued for deletion. Review the run numbers and timestamps, use **Load more** to inspect additional matches, then confirm the count on the **Delete** button. If the matches change, review the refreshed preview before confirming again.
+
+The result separates locally deleted Sessions from those queued for an agent to delete their provider history. For a queued deletion, the agent removes that history before the control plane removes the local Session record.
+
 ## Notes
 
 - A Session started by playing a Plan carries that Plan's proposal as its context and stamps the Plan as run — a Plan can be played only once.

@@ -81,6 +81,12 @@ The build agent uses the selected scheme and Xcode configuration to discover ava
 
 The destination picker shows unavailable devices with their state or compatibility reason. **Available (paired)** means the device is paired and has a detected wired or local-network transport, even if its tunnel is idle.
 
+### Delete older builds
+
+In **History**, set the repository, branch, and status filters, then choose **Delete older than…**. The sheet includes the current app or configuration scope. Enter a positive whole number of days (default **30**) to preview finished builds created before the displayed cutoff, including matches beyond the loaded rows.
+
+Review the count and build names. **Load more** shows additional matches. Queued, preparing, and running builds are protected, as are builds with an active deployment or export. Confirm the count on the **Delete** button to remove the matching history and its build folders, including stored artifacts.
+
 ## Concurrency
 
 On an agent advertising `operation.resources.v1`, a build protects its source worktree, Derived Data, output paths, and any specific test destination it uses. Git mutations, another build, and managed Sessions on that source wait until the build finishes. Read-only worktree inspections, Git-state reads, and diffs can still run, even when a mutation is waiting. Unrelated worktrees can build or run Git operations concurrently when they do not share protected resources.
