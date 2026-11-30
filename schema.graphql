@@ -1,3 +1,5 @@
+directive @link(url: String, as: String, for: link__Purpose, import: [link__Import]) repeatable on SCHEMA
+
 directive @key(fields: _FieldSet!) repeatable on OBJECT | INTERFACE
 
 directive @requires(fields: _FieldSet!) on FIELD_DEFINITION
@@ -9,8 +11,6 @@ directive @external on FIELD_DEFINITION
 directive @extends on OBJECT | INTERFACE
 
 directive @tag(name: String!) repeatable on FIELD_DEFINITION | INTERFACE | OBJECT | UNION | ARGUMENT_DEFINITION | SCALAR | ENUM | ENUM_VALUE | INPUT_OBJECT | INPUT_FIELD_DEFINITION
-
-directive @link(url: String, as: String, for: Purpose, import: [Import]) repeatable on SCHEMA
 
 """Values supported for action center resource."""
 enum ActionCenterResourceKind {
@@ -1147,7 +1147,9 @@ type Mutation {
     id: ID!
   ): AppChange!
 
-  """Refreshes derived data and returns a derived data collection."""
+  """
+  Queues a scan for Xcode and managed Gradle build data and returns the collection with its scan progress.
+  """
   refreshDerivedData(
     """Identifier of the request."""
     requestId: ID!
@@ -1156,7 +1158,9 @@ type Mutation {
     agentId: ID
   ): DerivedDataCollection!
 
-  """Calculates derived data sizes and returns a derived data collection."""
+  """
+  Queues disk usage measurements for the selected build data entries and returns the collection with their current operation states.
+  """
   calculateDerivedDataSizes(
     """Identifier of the collection."""
     collectionId: ID!
@@ -1168,7 +1172,9 @@ type Mutation {
     requestId: ID!
   ): DerivedDataCollection!
 
-  """Deletes derived data entries and returns a derived data collection."""
+  """
+  Queues deletion of the selected build data entries and returns the collection with their current operation states.
+  """
   deleteDerivedDataEntries(
     """Identifier of the collection."""
     collectionId: ID!
@@ -1801,6 +1807,14 @@ type Mutation {
     """Identifier of the resource to return or affect."""
     id: ID!
   ): Boolean!
+
+  """
+  Deletes the selected local devices and returns the number removed. Active Apple registrations must finish first.
+  """
+  deleteIosDevices(
+    """Identifiers of the devices to delete."""
+    ids: [ID!]!
+  ): Int!
 
   """Registers an iOS device and returns an iOS device."""
   registerIosDevice(
@@ -2625,6 +2639,17 @@ type Mutation {
     """Identifier of the resource to return or affect."""
     id: ID!
   ): Boolean!
+
+  """
+  Deletes or queues the reviewed records. Changed membership requires a new preview.
+  """
+  deleteOlderThan(
+    """Same age, resource, and filters used to preview."""
+    input: DeleteOlderThanInput!
+
+    """Token from the matching preview."""
+    previewToken: String!
+  ): DeleteOlderThanResult!
 
   """
   Renames an APNs registration and returns the updated APNs registration.
@@ -4706,13 +4731,15 @@ type Query {
     id: ID!
   ): App
 
-  """Returns a derived data collection, or null when it cannot be found."""
+  """
+  Returns a build data collection with Xcode and managed Gradle entries, or null when the collection does not exist.
+  """
   derivedDataCollection(
     """Identifier of the resource to return or affect."""
     id: ID!
   ): DerivedDataCollection
 
-  """Returns a derived data deletion history page."""
+  """Returns a page of Xcode and Gradle build data deletions."""
   derivedDataDeletionHistory(
     """Maximum number of records to return. Defaults to `100`."""
     first: Int = 100
@@ -5943,6 +5970,25 @@ type Query {
 
   """Returns the iOS devices registered for native notification delivery."""
   notificationDevices: [NotificationDevice!]!
+
+  """
+  Previews all eligible records older than the requested age without deleting them.
+  """
+  previewDeleteOlderThan(
+    """Age, resource, and current list filters."""
+    input: DeleteOlderThanInput!
+
+    """
+    Prior preview token to retain its cutoff and verify its membership while paging.
+    """
+    previewToken: String
+
+    """Number of eligible records to skip."""
+    offset: Int = 0
+
+    """Number of sample records to return, from 1 to 100."""
+    first: Int = 25
+  ): DeleteOlderThanPreview!
 
   """Returns polling operations."""
   pollingOperations: [PollingOperation!]!
@@ -12604,6 +12650,11 @@ type IosDevice {
   product: String
 
   """
+  Marketing name for the hardware, falling back to the reported product identifier.
+  """
+  productName: String
+
+  """
   The OS version associated with this iOS device. May be null when unavailable or not applicable.
   """
   osVersion: String
@@ -12672,6 +12723,11 @@ type IosDeviceSummary {
   The product associated with this iOS device summary. May be null when unavailable or not applicable.
   """
   product: String
+
+  """
+  Marketing name for the hardware, falling back to the reported product identifier.
+  """
+  productName: String
 
   """
   The OS version associated with this iOS device summary. May be null when unavailable or not applicable.
@@ -19198,6 +19254,157 @@ input RegisterWebPushSubscriptionInput {
 
   """The user agent to use for the request."""
   userAgent: String
+}
+
+"""History lists that support one-time age-based deletion."""
+enum OlderThanResource {
+  """Build history, including iOS and Android builds."""
+  BUILDS
+
+  """Analytics events."""
+  ANALYTICS_EVENTS
+
+  """Console log entries."""
+  CONSOLE_LOGS
+
+  """Uploaded crash and diagnostic reports."""
+  CRASHES
+
+  """Indexed dSYM bundles."""
+  DSYMS
+
+  """Console logs and analytics events in the unified timeline."""
+  UNIFIED
+
+  """Agent sessions."""
+  SESSIONS
+
+  """Agent plans."""
+  PLANS
+}
+
+"""Filters from the build history being reviewed."""
+input OlderBuildFilter {
+  """Only builds belonging to this app."""
+  appId: ID
+
+  """Only builds from this repository."""
+  repositoryId: ID
+
+  """Only builds from this iOS or Android configuration."""
+  configurationId: ID
+
+  """Historical branch recorded in the build snapshot."""
+  branch: String
+
+  """Only builds with this status."""
+  status: BuildStatus
+}
+
+"""Filters from the session or plan list being reviewed."""
+input OlderRunFilter {
+  """Only runs belonging to this app."""
+  appId: ID
+
+  """Only runs on this agent."""
+  agentId: ID
+
+  """ACTIVE (unarchived), ARCHIVED, or ALL."""
+  archive: String = "ACTIVE"
+
+  """Only runs from this provider."""
+  provider: String
+
+  """Only runs with this origin."""
+  origin: RunOrigin
+
+  """Text search used by the run list."""
+  search: String
+}
+
+"""
+Age and list filters for a single cleanup. Only supply the filter for the chosen resource.
+"""
+input DeleteOlderThanInput {
+  """List whose records are being reviewed."""
+  resource: OlderThanResource!
+
+  """
+  Positive number of complete 24-hour periods before the time the preview was created.
+  """
+  days: Int!
+
+  """Build history filters."""
+  builds: OlderBuildFilter
+
+  """Session or plan filters."""
+  runs: OlderRunFilter
+
+  """
+  Telemetry view and filters. Timeline pagination and separator visibility are ignored.
+  """
+  telemetry: TelemetryTimelineInput
+
+  """Crash report filters."""
+  crashes: CrashReportFilter
+
+  """Indexed dSYM bundle filters."""
+  dsyms: DsymFilter
+}
+
+"""One eligible record in a deletion preview."""
+type DeleteOlderThanItem {
+  """Stable record identifier."""
+  id: ID!
+
+  """Identifying text from the history list."""
+  label: String!
+
+  """ISO 8601 timestamp used to evaluate the age of the record."""
+  timestamp: String!
+}
+
+"""A page of eligible records from one fixed-cutoff preview."""
+type DeleteOlderThanPreview {
+  """Opaque token required to page or confirm this preview."""
+  token: String!
+
+  """
+  Exclusive ISO 8601 UTC cutoff. Records exactly at this instant are kept.
+  """
+  cutoff: String!
+
+  """Number of eligible records across all pages."""
+  totalCount: Int!
+
+  """
+  Number of matching older records protected because work is still active or deletion is pending.
+  """
+  excludedCount: Int!
+
+  """Number of eligible console rows, or zero for other resource types."""
+  consoleCount: Int!
+
+  """Number of eligible analytics rows, or zero for other resource types."""
+  analyticsCount: Int!
+
+  """Requested slice of eligible records, oldest first."""
+  items: [DeleteOlderThanItem!]!
+}
+
+"""Outcome of confirming an age-based cleanup."""
+type DeleteOlderThanResult {
+  """Number of records removed immediately."""
+  deletedCount: Int!
+
+  """Number of native run deletions accepted for agent cleanup."""
+  queuedCount: Int!
+
+  """Number of reviewed records whose deletion did not complete or queue."""
+  failedCount: Int!
+
+  """First failure message when one or more records could not be processed."""
+  error: String
 }
 
 """Values supported for polling operation runtime."""
@@ -28810,11 +29017,9 @@ type MergeBaseBranchUpdateResult {
   reason: String
 }
 
-scalar _FieldSet
+scalar link__Import
 
-scalar Import
-
-enum Purpose {
+enum link__Purpose {
   """
   `SECURITY` features provide metadata necessary to securely resolve fields.
   """
@@ -28825,6 +29030,8 @@ enum Purpose {
   """
   EXECUTION
 }
+
+scalar _FieldSet
 
 type _Service {
   sdl: String

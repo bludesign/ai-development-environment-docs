@@ -171,6 +171,12 @@ Each crash has a **signature** — a hash of the exception and the first three a
 
 Select rows to delete several reports at once.
 
+### Delete older reports
+
+Set the search, report type, status, app, version, and signature filters you need. Choose **Delete older than…** and enter a positive whole number of days (default **30**). The cutoff uses the time the control plane received the report. A crash that occurred months ago and was uploaded today stays outside a 30-day cleanup.
+
+Review the matching reports and total, then confirm the count on the **Delete** button. This removes the reports across the full filtered list. The control plane also removes an original report file when no retained report references it.
+
 ## Investigate through MCP
 
 Use `get_crash_reports` to find reports, then `get_crash_report` with an `id` to read symbolicated threads, readable report text, and missing-dSYM information. List requests accept `first` (1–200, default 50), an `after` cursor, and a `filter` with `search`, `status`, `bundleId`, `appVersion`, or `signature`.

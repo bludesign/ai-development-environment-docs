@@ -79,6 +79,12 @@ The new Session receives its own tool snapshot. Later preset edits do not change
   Deleting a run deletes the AI tool's own native history for it before removing the local record. This cannot be undone. Archiving is the reversible option.
 </Warning>
 
+### Delete older Plans
+
+Use **Delete older than…** with your current search, agent, archive, tool, and origin filters. An app-scoped list includes only that app's Plans. Enter a positive whole number of days (default **30**). The sheet lists completed, cancelled, and failed Plans created before the displayed cutoff. It counts unfinished Plans and those already queued for deletion as protected.
+
+Review the total and the Plan numbers, then confirm the count on the **Delete** button. The total covers the entire filtered list. The result shows how many Plans were removed locally and how many were queued for an agent to delete their provider history. The agent completes that step before the control plane removes the local Plan.
+
 ## Notes
 
 - Plans are read-only by intent, not by sandbox. If a Plan does change the worktree, the detail page flags it and shows the resulting patch.

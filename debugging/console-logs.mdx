@@ -165,6 +165,12 @@ A build-run separator is added after the app successfully launches, once for eac
   all** ignores whatever filters are on screen.
 </Warning>
 
+### Delete older logs
+
+Apply your search, quick filters, and advanced conditions, then choose **Delete older than…**. Enter a positive whole number of days (default **30**). Cleanup uses the log's client event time. For example, a log uploaded ten minutes ago with a client timestamp from two days ago qualifies for a one-day cutoff.
+
+Review the cutoff, the messages, and the total across the entire filtered list. Use **Load more** to inspect additional messages, then confirm the count on the **Delete** button. Timeline separators are preserved.
+
 ## Exporting
 
 **Export** writes the current view to a file. When rows are selected the dialog exports the selection; otherwise it exports everything matching the current search and filters.

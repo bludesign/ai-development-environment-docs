@@ -32,6 +32,12 @@ Search matches names, bundle IDs, versions, UUIDs with or without dashes, projec
 
 **Uploads in progress** above the table lists uploads that are still arriving, build dSYMs waiting to be copied from their agent, and uploads that failed, with the reason. A failed build import has **Retry**.
 
+### Delete older dSYMs
+
+Choose **Delete older than…** with the search, project, and build filters you need. Enter a positive whole number of days (default **30**). The preview lists indexed bundles from ready uploads whose bundle records were created before the cutoff. Uploads still being processed and failed uploads are outside this list.
+
+Review the bundle names, versions, and total, then confirm the count on the **Delete** button. Deletion removes the selected bundles and their stored symbol files. Removing the last bundle from an upload also removes the upload's stored files. Existing symbolicated reports retain their resolved symbols. Future reports that need those files require the matching dSYM again.
+
 ## dSYM details
 
 <Frame>

@@ -16,7 +16,7 @@ Instead, this page issues a one-time signed enrollment profile. The tester insta
 
 - **Add device** starts the [enrollment flow](/system/device-enroll) and produces a profile to install on the target iPhone or iPad.
 - **Export Apple TSV** downloads every non-rejected device as a `Device ID / Device Name / Device Platform` file, the format Apple's bulk device upload expects.
-- Filter by status and sort by newest enrollment, device name, or last seen.
+- Devices open in ascending order by their enrollment label. Use **Sort devices** to switch to newest enrollment or last seen, or filter by status.
 - Select a row to open its [detail page](/system/device-detail), where registration, rejection, and deletion live.
 
 | Column | What it shows |
@@ -30,8 +30,20 @@ Instead, this page issues a one-time signed enrollment profile. The tester insta
 | **Last seen** | The most recent enrollment activity for this device |
 
 <Note>
-  iOS reports a hardware identifier (`iPhone16,2`) and a software build (`23F84`), not names a person would recognize. The list resolves both locally — `iPhone 15 Pro Max` over `26.5` — with no network call. A model Apple shipped after this build of the app is shown as its raw identifier, and a build number resolves to major and minor only, so `26.5.2` also reads as `26.5`. The [detail page](/system/device-detail) resolves the exact firmware version from IPSW.me.
+  The control plane maps hardware identifiers to product names. For example, `iPhone18,5` appears as **iPhone 17e**, `iPhone19,4` as **iPhone Duo**, and both `iPhone19,3` and `iPhone19,7` as **iPhone 18 Pro Max**. Unknown models display their reported identifier. The list shows the major and minor software version, such as `26.5` for build `23F84`. The [detail page](/system/device-detail) looks up the exact firmware version on IPSW.me.
 </Note>
+
+### Export or delete selected devices
+
+Check individual devices or use the header checkbox to select every device shown by the current status filter.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/light/devices-selection.png" alt="Selected devices with the TSV export and delete actions" />
+  <img className="hidden dark:block" src="/images/dark/devices-selection.png" alt="Selected devices with the TSV export and delete actions" />
+</Frame>
+
+- Choose **Export selected TSV** to download the selected devices eligible for Apple upload. The button shows the export count and excludes rejected devices. Clear the selection to return to **Export Apple TSV**.
+- Choose **Delete selected** and confirm **Delete** to remove the selected local records, including their enrollment and IP history. Apple retains their registrations. If any selected device is **Registering**, wait for registration to finish or deselect it.
 
 ### Statuses
 
