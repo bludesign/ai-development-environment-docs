@@ -1,6 +1,6 @@
 ---
 title: "Build Data"
-description: "Inspect and clean up Xcode build data, device support files, and managed Gradle project caches."
+description: "Inspect and clean up Xcode build data, device support files, and managed Android Gradle build data."
 ---
 
 <Frame>
@@ -21,10 +21,10 @@ Build Data lists folders when you open the page or switch agents. Measuring size
     **Refresh** dispatches a scan job to each eligible agent in the current view. The agent reports folder names, paths, modification times, and volumes for Xcode build data and managed Gradle project caches. The progress panel shows *Scanned N of M eligible agents* while this runs.
   </Step>
   <Step title="The server links folders to worktrees" icon="link">
-    Each folder's recorded workspace path is matched against the [worktrees](/worktrees/worktrees) known for that agent, choosing the longest matching path. That match is what turns a nameless `MyApp-abc123` folder into a row you can act on confidently.
+    The server links Derived Data to the [worktree](/worktrees/worktrees) with the longest matching path. For Gradle project caches, the worktree ID and checkout path must both match.
   </Step>
   <Step title="Calculate sizes on demand" icon="calculator">
-    **Calculate sizes** sends a second job that measures disk usage for the selected entries. Until then the **Disk usage** column is empty — sizing a large DerivedData tree is slow, so it is never done automatically.
+    **Calculate sizes** measures allocated disk space for every entry in the current inventory and fills in the **Disk usage** column. A Gradle entry's size includes its managed project cache and any module output directories that pass the cleanup checks below.
   </Step>
   <Step title="Select and delete" icon="trash-2">
     Select rows and use **Delete selected**, or delete a single row from its actions menu. Deletion is dispatched per agent and always requires an explicit confirmation.
@@ -79,11 +79,13 @@ On agents advertising `operation.resources.v1`, a delete job also reserves the t
   <img className="hidden dark:block" src="/images/dark/android-build-data.png" alt="Managed Gradle build data in dark theme" />
 </Frame>
 
-**Gradle Build Data** lists the project caches that the agent creates under `<builds-directory>/.android-gradle` for Android worktrees. An entry can include a conventional module `build/` directory containing APK outputs when Git identifies it as ignored and untracked. Refresh the inventory, calculate an entry's size, protect it from deletion, or delete an idle entry to reclaim space. Active builds protect their entries until they finish. The next build recreates its project cache and outputs.
+**Gradle Build Data** lists one managed cache per Gradle project and worktree. Gradle normally keeps project-specific state in a `.gradle` directory at the project root. Agent-run Android builds store that state under `<builds-directory>/.android-gradle/<worktree-id>/<project-hash>`. See [Gradle-managed directories and caches](https://docs.gradle.org/current/userguide/directory_layout.html).
 
-On updated agents, [automatic cleanup](#automatic-cleanup) can reclaim these caches when their build storage runs low. Deleting a worktree also removes its managed cache when the agent can verify that the cache belongs to that checkout. See [Deleting a worktree](/worktrees/worktrees#deleting-a-worktree).
+For a linked entry, cleanup can also reclaim the `build/` directories of app modules recorded by the agent. The agent verifies that the same Git checkout still owns the cache, that the module has its conventional `build/outputs/apk/` directory, and that Git ignores the `build/` directory and tracks no files there. See [Build your app from the command line](https://developer.android.com/build/building-cmdline).
 
-Build history, exported APKs, SDKs, emulators, the global Gradle user cache, and custom Gradle output locations are outside this cleanup.
+You can lock an entry or delete it manually. For an unlinked entry or a cache whose checkout ownership can no longer be verified, sizing and manual deletion apply only to the managed cache. Active builds protect their entries, and the next build recreates the cache and outputs it needs. On updated agents, deleting a worktree also removes its managed cache when the agent can verify that the cache belongs to that checkout. See [Deleting a worktree](/worktrees/worktrees#deleting-a-worktree).
+
+Cleanup leaves build history, exported APKs, Android SDKs, emulators, and custom Gradle output locations intact. The shared Gradle User Home, `~/.gradle` by default or the directory set by `GRADLE_USER_HOME`, follows Gradle's own cache retention rules. See [Gradle User Home cleanup](https://docs.gradle.org/current/userguide/directory_layout.html#dir:gradle_user_home:cache_cleanup).
 
 ## Device Support
 
@@ -101,6 +103,7 @@ Review the platform, version, and agent before you calculate disk usage or delet
 The Disk Space monitor in the sidebar can reclaim Xcode project Derived Data and managed Gradle project caches when a monitored volume runs low.
 
 - Eligible entries are Xcode project caches and recognized managed Gradle project caches linked to a known worktree on that volume. Shared caches, Device Support, and unlinked folders remain available for manual review.
+- Automatic Gradle cleanup counts the cache toward the volume where it resides. It removes eligible module outputs only if they are on the same volume or share its disk capacity, as APFS volumes in the same container can. Manual cleanup can also remove eligible module outputs on other volumes.
 - Locked entries and worktrees with executing work are excluded, and the check is repeated immediately before deletion in case work started in between.
 - Exactly one entry — the **oldest by modification time** on the low volume — is removed per pass, then the monitor waits for the next disk report to decide whether more is needed.
 
