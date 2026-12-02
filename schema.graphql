@@ -1148,7 +1148,7 @@ type Mutation {
   ): AppChange!
 
   """
-  Queues a scan for Xcode and managed Gradle build data and returns the collection with its scan progress.
+  Queues a scan for Xcode and Android build data and returns the collection with its scan progress.
   """
   refreshDerivedData(
     """Identifier of the request."""
@@ -4732,14 +4732,14 @@ type Query {
   ): App
 
   """
-  Returns a build data collection with Xcode and managed Gradle entries, or null when the collection does not exist.
+  Returns a build data collection, or null when the collection does not exist.
   """
   derivedDataCollection(
     """Identifier of the resource to return or affect."""
     id: ID!
   ): DerivedDataCollection
 
-  """Returns a page of Xcode and Gradle build data deletions."""
+  """Returns a page of build data deletions."""
   derivedDataDeletionHistory(
     """Maximum number of records to return. Defaults to `100`."""
     first: Int = 100
@@ -4751,6 +4751,9 @@ type Query {
 
     """Limits deletion history to this agent when provided."""
     agentId: ID
+
+    """Includes deletions of Android checkout directories."""
+    includeAndroidDirectories: Boolean = false
   ): DerivedDataDeletionHistoryPage!
 
   """
@@ -7078,6 +7081,39 @@ enum BuildDataEntryKind {
 
   """Agent-managed Gradle project cache for an Android build."""
   GRADLE_PROJECT
+
+  """An Android checkout directory or shared Android tooling directory."""
+  ANDROID_DIRECTORY
+}
+
+"""Directory categories reported by the Android Build Data scan."""
+enum AndroidBuildDataDirectoryKind {
+  """Gradle build output in a project or module."""
+  MODULE_BUILD_OUTPUT
+
+  """Project-local .gradle cache."""
+  PROJECT_GRADLE_CACHE
+
+  """Native build intermediates in a project or module .cxx directory."""
+  NATIVE_BUILD_OUTPUT
+
+  """Android Studio project settings in .idea."""
+  PROJECT_IDE_SETTINGS
+
+  """Caches in Gradle User Home."""
+  GRADLE_USER_CACHE
+
+  """Downloaded wrapper distributions in Gradle User Home."""
+  GRADLE_WRAPPER_DISTRIBUTIONS
+
+  """Build cache in Android User Home."""
+  ANDROID_BUILD_CACHE
+
+  """Android virtual device data."""
+  ANDROID_AVD_DATA
+
+  """Versioned Android Studio system cache."""
+  ANDROID_STUDIO_CACHE
 }
 
 """Values supported for derived data delete source."""
@@ -7136,6 +7172,19 @@ type DerivedDataEntry {
 
   """Category of this derived data entry."""
   kind: BuildDataEntryKind!
+
+  """Category of an Android directory. Null for other entries."""
+  androidDirectoryKind: AndroidBuildDataDirectoryKind
+
+  """
+  Checkout-relative path or absolute shared path of an Android directory. Null for other entries.
+  """
+  directoryPath: String
+
+  """
+  Whether this entry supports manual deletion, subject to current cleanup protection.
+  """
+  canDelete: Boolean!
 
   """
   Apple platform associated with a Device Support cache. Null for other entries.
@@ -7228,8 +7277,11 @@ type DerivedDataCollection {
   """The progress associated with this derived data collection."""
   progress: BuildDataProgress!
 
-  """Entries associated with this derived data collection."""
-  entries: [DerivedDataEntry!]!
+  """Entries associated with this build data collection."""
+  entries(
+    """Includes Android checkout and shared directory entries."""
+    includeAndroidDirectories: Boolean = false
+  ): [DerivedDataEntry!]!
 }
 
 """Represents derived data deletion history in the GraphQL API."""

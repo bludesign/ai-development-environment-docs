@@ -185,7 +185,9 @@ Set `SaveAndroidBuildConfigurationInput.iconKey` to choose an icon from the buil
 
 Use `discoverAndroidBuildSources` to find Gradle project directories on a worktree. Use `inspectAndroidBuildSource` to list application modules and variants for the selected directory.
 
-For emulator management, pass `platform: ANDROID` to the simulator inventory, inspect, create, and action operations. Simulator IDs use the `android:` prefix. Managed Gradle cache entries have kind `GRADLE_PROJECT` in Build Data.
+For emulator management, pass `platform: ANDROID` to the simulator inventory, inspect, create, and action operations. Simulator IDs use the `android:` prefix.
+
+In [Build Data](/system/build-data), managed Gradle caches have kind `GRADLE_PROJECT`. Select `entries(includeAndroidDirectories: true)` to include `ANDROID_DIRECTORY` rows in a collection. Select `androidDirectoryKind` for the category, `directoryPath` for the checkout-relative or shared absolute path, and `canDelete` for manual cleanup eligibility. Use `derivedDataDeletionHistory(includeAndroidDirectories: true)` to include Android checkout folder deletions in history.
 
 ## Operation resources
 
