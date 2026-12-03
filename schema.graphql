@@ -14176,6 +14176,11 @@ type GitHubPullRequest implements SourceControlRequest {
   """Human-readable title for this GitHub pull request."""
   title: String!
 
+  """
+  Login of the request opener if they differ from the connected GitHub account.
+  """
+  otherAuthorUsername: String
+
   """URL for this GitHub pull request."""
   url: String!
 
@@ -14523,6 +14528,11 @@ type GitHubActionsPullRequest {
 
   """URL for this GitHub actions pull request."""
   url: String!
+
+  """
+  Login of the request opener if they differ from the connected GitHub account.
+  """
+  otherAuthorUsername: String
 }
 
 """Represents a GitHub actions workflow run in the GraphQL API."""
@@ -15629,6 +15639,11 @@ interface SourceControlRequest {
   """Title for SourceControlRequest."""
   title: String!
 
+  """
+  Username of the request opener if they differ from the connected provider account.
+  """
+  otherAuthorUsername: String
+
   """Url for SourceControlRequest."""
   url: String!
 
@@ -15942,6 +15957,11 @@ type GitLabProjectCandidatePage {
 
 """GitLabMergeRequest values exposed by the GitLab integration."""
 type GitLabMergeRequest implements SourceControlRequest {
+  """
+  Username of the request opener if they differ from the connected GitLab account.
+  """
+  otherAuthorUsername: String
+
   """Commit created when GitLab merged this request, when available."""
   mergeCommitSha: String
 
@@ -16307,6 +16327,11 @@ type GitLabPipelineMergeRequest {
 
   """Merge request title."""
   title: String!
+
+  """
+  Username of the request opener if they differ from the connected GitLab account.
+  """
+  otherAuthorUsername: String
 
   """GitLab URL for the merge request."""
   webUrl: String!
