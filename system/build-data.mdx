@@ -1,6 +1,6 @@
 ---
 title: "Build Data"
-description: "Inspect and clean up Xcode build data, device support files, and managed Android Gradle build data."
+description: "Inspect, measure, and clean up Xcode and Android build data on your agents."
 ---
 
 <Frame>
@@ -8,7 +8,7 @@ description: "Inspect and clean up Xcode build data, device support files, and m
   <img className="hidden dark:block" src="/images/dark/build-data.png" alt="Build Data page in dark theme" />
 </Frame>
 
-Open **System → Build Data** at `/system/build-data` to inspect project Derived Data, shared Xcode caches, device support files, and the agent-managed Gradle project caches for Android builds.
+Open **System → Build Data** at `/system/build-data` to inspect Xcode Derived Data, shared Xcode caches, device support files, and Android build data. Updated macOS agents also report individual Android project folders and shared tooling directories.
 
 Choose an agent to scope disk monitoring, scans, and deletion history to that Mac. Choose **All Agents** to scan the fleet. While a global active agent is set, Build Data follows it. Clearing the global selection restores your saved page filter.
 
@@ -18,13 +18,13 @@ Build Data lists folders when you open the page or switch agents. Measuring size
 
 <Steps>
   <Step title="Refresh lists the folders" icon="refresh-cw">
-    **Refresh** dispatches a scan job to each eligible agent in the current view. The agent reports folder names, paths, modification times, and volumes for Xcode build data and managed Gradle project caches. The progress panel shows *Scanned N of M eligible agents* while this runs.
+    **Refresh** dispatches a scan job to each eligible agent in the current view. The agent reports folder names, paths, modification times, and volumes. The progress panel shows *Scanned N of M eligible agents* while this runs.
   </Step>
   <Step title="The server links folders to worktrees" icon="link">
-    The server links Derived Data to the [worktree](/worktrees/worktrees) with the longest matching path. For Gradle project caches, the worktree ID and checkout path must both match.
+    The server links Derived Data to the [worktree](/worktrees/worktrees) with the longest matching path. Managed Gradle caches match by worktree ID and checkout path. Android checkout folders appear under the checkout where the agent found them.
   </Step>
   <Step title="Calculate sizes on demand" icon="calculator">
-    **Calculate sizes** measures allocated disk space for every entry in the current inventory and fills in the **Disk usage** column. A Gradle entry's size includes its managed project cache and any module output directories that pass the cleanup checks below.
+    **Calculate sizes** measures allocated disk space for the entries in the inventory, including read-only folders, and fills in the **Disk usage** column.
   </Step>
   <Step title="Select and delete" icon="trash-2">
     Select rows and use **Delete selected**, or delete a single row from its actions menu. Deletion is dispatched per agent and always requires an explicit confirmation.
@@ -75,17 +75,24 @@ On agents advertising `operation.resources.v1`, a delete job also reserves the t
 ## Gradle Build Data
 
 <Frame>
-  <img className="block dark:hidden" src="/images/light/android-build-data.png" alt="Managed Gradle build data grouped by worktree" />
-  <img className="hidden dark:block" src="/images/dark/android-build-data.png" alt="Managed Gradle build data in dark theme" />
+  <img className="block dark:hidden" src="/images/light/android-build-data.png" alt="Android Build Data showing managed caches, checkout folders, and shared directories" />
+  <img className="hidden dark:block" src="/images/dark/android-build-data.png" alt="Android Build Data in dark theme" />
 </Frame>
 
-**Gradle Build Data** lists one managed cache per Gradle project and worktree. Gradle normally keeps project-specific state in a `.gradle` directory at the project root. Agent-run Android builds store that state under `<builds-directory>/.android-gradle/<worktree-id>/<project-hash>`. See [Gradle-managed directories and caches](https://docs.gradle.org/current/userguide/directory_layout.html).
+**Android Build Data** groups folders by where they live. Each row identifies the folder, its category, and the agent that reported it. Checkout folders show a relative path so you can tell which module owns a `build/` or `.cxx/` directory.
 
-For a linked entry, cleanup can also reclaim the `build/` directories of app modules recorded by the agent. The agent verifies that the same Git checkout still owns the cache, that the module has its conventional `build/outputs/apk/` directory, and that Git ignores the `build/` directory and tracks no files there. See [Build your app from the command line](https://developer.android.com/build/building-cmdline).
+| Location | Folders | Cleanup |
+| --- | --- | --- |
+| Managed Gradle caches | One cache per project and worktree under `<builds-directory>/.android-gradle/<worktree-id>/<project-hash>` | Manual and eligible for disk-pressure cleanup |
+| Android checkouts | Conventional project and module `build/` directories, project `.gradle/`, and project or module `.cxx/` | Manual once the agent verifies the folder |
+| Project IDE settings | `.idea/` | Disk usage only |
+| Shared agent directories | Gradle User Home `caches/` and `wrapper/dists/`, Android user `build-cache/`, AVD data, and versioned Android Studio caches | Disk usage only |
 
-You can lock an entry or delete it manually. For an unlinked entry or a cache whose checkout ownership can no longer be verified, sizing and manual deletion apply only to the managed cache. Active builds protect their entries, and the next build recreates the cache and outputs it needs. On updated agents, deleting a worktree also removes its managed cache when the agent can verify that the cache belongs to that checkout. See [Deleting a worktree](/worktrees/worktrees#deleting-a-worktree).
+The agent looks for conventional Gradle project and module layouts in tracked codebases and worktrees, including projects in subdirectories. The scan uses files already on disk and can run before you start an Android build through AI Development Environment. Shared paths come from the agent account, including its configured Gradle and Android home variables. See [Gradle directories and caches](https://docs.gradle.org/current/userguide/directory_layout.html), [Android environment variables](https://developer.android.com/tools/variables), and [Android Studio directories](https://developer.android.com/studio/intro/studio-config#directories).
 
-Cleanup leaves build history, exported APKs, Android SDKs, emulators, and custom Gradle output locations intact. The shared Gradle User Home, `~/.gradle` by default or the directory set by `GRADLE_USER_HOME`, follows Gradle's own cache retention rules. See [Gradle User Home cleanup](https://docs.gradle.org/current/userguide/directory_layout.html#dir:gradle_user_home:cache_cleanup).
+An Android checkout folder is eligible for manual deletion when the agent verifies that it belongs to the same registered worktree, Git ignores it, and Git tracks no files inside it. An available codebase awaiting worktree discovery is read-only. The next build recreates the generated directories it needs. Build history and exported APKs live outside those folders. See [Deleting a worktree](/worktrees/worktrees#deleting-a-worktree) for how checkout removal handles its managed cache.
+
+On agents that support the expanded inventory, a managed cache's size and cleanup apply to the cache directory itself. Earlier agents can report a managed cache together with eligible module outputs.
 
 ## Device Support
 
@@ -103,7 +110,7 @@ Review the platform, version, and agent before you calculate disk usage or delet
 The Disk Space monitor in the sidebar can reclaim Xcode project Derived Data and managed Gradle project caches when a monitored volume runs low.
 
 - Eligible entries are Xcode project caches and recognized managed Gradle project caches linked to a known worktree on that volume. Shared caches, Device Support, and unlinked folders remain available for manual review.
-- Automatic Gradle cleanup counts the cache toward the volume where it resides. It removes eligible module outputs only if they are on the same volume or share its disk capacity, as APFS volumes in the same container can. Manual cleanup can also remove eligible module outputs on other volumes.
+- On updated agents, automatic Gradle cleanup removes the managed cache directory. Individual Android checkout folders are available for manual cleanup.
 - Locked entries and worktrees with executing work are excluded, and the check is repeated immediately before deletion in case work started in between.
 - Exactly one entry — the **oldest by modification time** on the low volume — is removed per pass, then the monitor waits for the next disk report to decide whether more is needed.
 
@@ -113,7 +120,7 @@ Everything the monitor removes is recorded in the deletion history with source *
 
 ## Deletion history
 
-The **Deletion history** card lists build data removed from each agent over the last 90 days. Each entry shows the folder, worktree path, agent, deletion time, and whether the source was **User** or **Automatic**. Android cache removals carry a **Gradle Build Data** badge. Select **Load more** to see older records.
+The **Deletion history** card lists build data removed from each agent over the last 90 days. Each entry shows the folder, worktree path, agent, deletion time, and whether the source was **User** or **Automatic**. Android checkout folder deletions show the relative path within the checkout. Select **Load more** to see older records.
 
 <Frame>
   <img className="block dark:hidden" src="/images/light/build-data-deletion-history.png" alt="Automatic Gradle cache removal in deletion history in light theme" />
