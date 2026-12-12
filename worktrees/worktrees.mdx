@@ -24,6 +24,8 @@ Your search, changes filter, branch filter, grouping, and layout are saved in th
 
 The web sidebar's **Dirty** counter opens `/dashboard/worktrees?changes=dirty&branches=all`. **Off Main** opens `/dashboard/worktrees?changes=all&branches=non-default`. These URL parameters take precedence over remembered changes and branch filters, and the resulting selection is saved in the browser. Other filters and active-agent scope still apply. Changing a filter updates its URL parameter when present. See [Worktree counters](/dashboard#worktree-counters) for how the totals are calculated.
 
+To track individual worktrees with uncommitted changes, enable [dirty worktrees in Action Center](/dashboard#dirty-worktrees). The full queue lets you run eligible **Standard** workflows directly from a **Dirty** card.
+
 ### Loading and retrying details
 
 In the web app, saved worktrees appear first. GitHub pull requests, GitLab merge requests, GitLab pipelines, and Jira summaries then update independently, including in an app's Worktrees view. A slow integration does not block the worktree list.
@@ -73,7 +75,7 @@ When a worktree has failing CI and an eligible workflow, **Pipeline failing** ap
 
 GitHub uses the checks on the pull request linked to the worktree. GitLab uses the latest pipeline for each source on the checked-out commit, such as the latest push pipeline and the latest merge request pipeline. When the applicable checks recover, the launch buttons disappear. You can still open a workflow run you already started.
 
-Set up these buttons in [Workflow Details](/workflows/workflow-detail#quick-actions).
+Set up these buttons in [Workflow Details](/workflows/workflow-detail#quick-actions). If your checkout matches the source branch and commit of a failed pull or merge request, you can also [run the workflow from Action Center](/dashboard#run-a-workflow-for-a-failed-pipeline).
 
 ## Default branches
 

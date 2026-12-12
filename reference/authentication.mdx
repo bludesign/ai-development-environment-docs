@@ -54,6 +54,8 @@ On an empty database, open `/register`. The first successful account creation cl
 
 Afterwards, `/sign-in` offers whichever methods `AUTH_MODE` enables.
 
+If you open a dashboard link while signed out or after your session expires, signing in returns you to the same path with its query parameters. For example, a link to `/en/dashboard/worktrees?changes=dirty` keeps the dirty worktree filter. A missing or invalid `returnTo` path takes you to [Action Center](/dashboard).
+
 <Frame>
   <img
     className="block dark:hidden"

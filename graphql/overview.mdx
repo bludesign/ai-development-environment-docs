@@ -93,6 +93,50 @@ query Agents {
 
 Arguments, return types, deprecations, and a sample response are listed on each generated operation page. Open **Queries** or **Mutations** in the generated GraphQL navigation and select `agents` or `enrollAgent`. Field types link through to the **Types** section, so you can walk the graph from any operation.
 
+### Action Center quick actions
+
+Use `actionCenter` to find worktrees with local changes and requests with failing CI. The [shared settings](/reference/api#action-center-and-sidebar-preferences) hide dirty worktrees by default. Subscribe to `actionCenterChanged` and refetch this query when it fires.
+
+```graphql
+query ActionCenterTargets($after: String) {
+  actionCenter(
+    resourceKinds: [WORKTREE, PULL_REQUEST, MERGE_REQUEST]
+    after: $after
+  ) {
+    items {
+      resourceKind
+      reason
+      updatedAt
+      worktree { id codebaseRepositoryId branch headSha }
+      request {
+        codebaseRepositoryId
+        branch
+        headSha
+        pipelineStatus
+        failingPipelines {
+          provider id status url headSha
+          repositoryGithubId projectId workflowRunId
+        }
+      }
+    }
+    nextCursor
+  }
+}
+```
+
+Check `reason` on each item, since the query also returns requests with passing or pending checks. For the two cases below, call `workflowQuickActions` with `resourceKind: "WORKTREE"` and the corresponding `kind` and `repositoryId`. Skip the lookup if the repository ID is null.
+
+| Item | `kind` | `repositoryId` |
+| --- | --- | --- |
+| [Dirty worktree](/dashboard#dirty-worktrees) with reason `DIRTY_WORKTREE` | `STANDARD` | `worktree.codebaseRepositoryId` |
+| [Request with failing CI](/dashboard#run-a-workflow-for-a-failed-pipeline) with reason `FAILED` | `FAILING_PIPELINE` | `request.codebaseRepositoryId` |
+
+For dirty worktrees, `updatedAt` tracks when the control plane first observed the worktree as dirty. Staging files or scanning again keeps that timestamp until the worktree is clean.
+
+For requests, the local repository ID requires an available checkout matching the request's branch and commit. GitHub can report a failure with an empty `failingPipelines` list. GitLab requires an identified failed pipeline for the action. Pass the list in `sessionData.worktree.failingPipelines` for [pipeline workflows](/workflows/workflow-detail#pass-failing-pipeline-details-to-a-workflow).
+
+Call `triggerWorkflow` with the selected `workflowId`, `resourceKind: "WORKTREE"`, and `worktree.id` as `resourceId`. To guard against a changed checkout, pass both `branch` and `headSha` from the worktree or request in `input.expectedWorktree`. Pass `branch: null` for a detached HEAD and `headSha: null` for an unknown commit. If the checkout changes or becomes unavailable, the control plane rejects the launch. Refresh the queue before retrying.
+
 ### Worktree review status
 
 `worktreeReviewStatus(worktreeId:)` returns live GitHub or GitLab review details independently of saved reviewer preferences. It accepts linked open, closed, and merged requests. It requires control-plane authentication and rejects stale worktree/request associations.

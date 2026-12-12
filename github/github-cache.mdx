@@ -14,7 +14,9 @@ This is the page to open when GitHub starts returning rate-limit errors, when a 
 
 ## Cache TTL
 
-**Cache TTL** sets the global freshness window in minutes, from 1 to 1440. The default is 5 minutes. A cached response younger than the TTL is served without contacting GitHub; an older one triggers a live read on the next request.
+**Cache TTL** sets the global freshness window in minutes, from 1 to 1440. The default is 5 minutes. Most reads use the cached response during that window and contact GitHub on the first request after it expires.
+
+Before changing pull request labels, the `setGitHubPullRequestLabels` mutation and the workflow label step always fetch the current pull request and repository labels from GitHub. If that read fails, they leave the labels unchanged.
 
 **Custom GraphQL TTLs** override the global value for one exact GraphQL operation name, from 1 second to 24 hours. Pick an operation from the list of ones already cached, or type an exact name to add it before it appears.
 
@@ -44,7 +46,7 @@ Deleting an override returns that operation to the global TTL.
 | **Observed** | When these headers were last seen |
 
 <Warning>
-  When GraphQL points are exhausted, reads fall back to the cached response and are recorded as errors that served stale data. If nothing is cached, the read fails outright until the window resets.
+  When GraphQL points run out, reads that allow stale data can use a cached response. The call log records an error for each fallback. Reads without a cached response and operations that require live data, including label updates, fail until the window resets.
 </Warning>
 
 ## Usage metrics
