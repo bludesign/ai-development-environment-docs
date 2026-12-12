@@ -67,3 +67,5 @@ Immediate merge and auto-merge use the same options in the web and iOS clients: 
 ## Requests in Action Center
 
 Your open requests and requests awaiting your approval also appear in the [Action Center](/dashboard#pull-requests-and-merge-requests). Cards show pipeline and approval status and offer a green **Merge** button when provider readiness is confirmed. Approved review requests leave that category; your own approved requests stay available for merging. Shared age and sidebar settings apply to Action Center discovery and leave this page’s filters unchanged. The native iOS app exposes the same behavior, including a compact queue in the iPad sidebar.
+
+When a pipeline fails for the merge request's head commit, use the **…** menu in the web queue or sidebar to [run a failing pipeline workflow](/dashboard#run-a-workflow-for-a-failed-pipeline). The linked worktree must match the source branch and commit.

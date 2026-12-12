@@ -132,7 +132,11 @@ Subscribe to `agentRunChanged(runId:)` and refetch the agent list and open trans
 
 ### Action Center and sidebar preferences
 
-Read `actionCenterSettings`, save with `saveActionCenterSettings(input:)`, and subscribe to `actionCenterSettingsChanged` for the saved values. Alongside the required request-age and queue-visibility fields, the save input accepts optional `confirmClearAllNotifications`, `showIntegrationCountsInSidebar`, and `showWorktreeCountsInSidebar` booleans. Each defaults to `true` for new settings; omitting one preserves its saved value.
+Read `actionCenterSettings`, save with `saveActionCenterSettings(input:)`, and subscribe to `actionCenterSettingsChanged` for the saved values. Include `maximumRequestAgeDays`, `showMyRequestsInSidebar`, and `showReviewRequestsInSidebar` on every save. Omit optional fields to preserve their saved values.
+
+Set `showDirtyWorktreesInActionCenter` to `true` to include available worktrees with staged or unstaged changes in the queue. This setting defaults to `false`. The `SIDEBAR` surface requires both this setting and `showDirtyWorktreesInSidebar` (default `true`). See [Action Center quick actions](/graphql/overview#action-center-quick-actions) for a query example.
+
+`showWorktreeCountsInSidebar` controls worktree counters independently of queue visibility. It defaults to `true`, as do `confirmClearAllNotifications` and `showIntegrationCountsInSidebar`.
 
 `sidebarStatus` includes these preferences in `settings`. Its `activity.dirtyWorktrees` and `activity.offMainWorktrees` fields are nullable and return `null` when worktree counters are disabled. Hiding integration counters returns `null` for the provider counts and stops their dedicated sidebar CI polling; Action Center and notification polling continue. See [Action Center settings](/system/settings#action-center-settings).
 
@@ -428,6 +432,10 @@ Everything under `/api/public/*` is intentionally unauthenticated: iOS enrollmen
 The catalog spans agents, builds, codebases, worktrees, commands, workflows, runs, GitHub, GitLab, Jira, skills, notifications, signing, devices, disk space, usage, and debugging. Discovery tools include `global_search`, `get_action_center`, `get_apps`, `get_app`, `get_installation_status`, `get_agent_cli_health`, `get_crash_reports`, `get_crash_report`, `get_dsyms`, and `get_dsym`. Browse and export the catalog, run tools by hand, and inspect call history from [Tools](/system/tools).
 
 Available providers and external discovery affect the live catalog. Use its schemas to check each tool's availability and inputs. See the [grouped capability coverage](/system/tools#capability-coverage).
+
+### Find dirty worktrees
+
+Call `get_action_center` with `{"resourceKinds":["WORKTREE"]}` to list items with reason `DIRTY_WORKTREE`. The tool respects the [shared queue preferences](#action-center-and-sidebar-preferences). To change them, read `get_action_center_settings`, edit `showDirtyWorktreesInActionCenter` or `showDirtyWorktreesInSidebar`, and pass the resulting `settings` object as `input` to `save_action_center_settings`.
 
 ### Reviewed automation requests
 

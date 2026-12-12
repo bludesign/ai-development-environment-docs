@@ -31,6 +31,8 @@ The build details page at `/dashboard/builds/{id}` covers one immutable build fr
 | **Export APK**     | The Android build produced an APK                                           |
 | **Delete build**   | Always                                                                      |
 
+If a build finishes before **Cancel build** takes effect, it keeps its final result.
+
 An **Out of date** badge appears when the worktree has moved on since this build was made. Select it for a **Rebuild** menu; the current surface refreshes and shows any queuing error. The header shows **Custom** or the captured configuration name, with a link when the saved configuration still exists.
 
 **Rebuild** stays on this build. After the replacement is queued, an inline success notice offers an explicit link to the new build. **Run** uses the shared detailed device picker: checkbox multi-selection, per-device quick play, platform and OS details, live availability, **Select All**, **Clear**, and **Run Selected**.

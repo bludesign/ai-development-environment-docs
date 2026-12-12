@@ -1,6 +1,6 @@
 ---
 title: "Action Center"
-description: "Live work, decisions, failures, and builds waiting to run."
+description: "Review active work, answer questions, find dirty worktrees, and run workflows for failed pipelines."
 ---
 
 <Frame>
@@ -8,7 +8,7 @@ description: "Live work, decisions, failures, and builds waiting to run."
   <img className="hidden dark:block" src="/images/dark/dashboard.png" alt="Action Center in dark theme" />
 </Frame>
 
-The **Action Center** is the home screen at `/dashboard/action-center`. It is a single queue built from six resource types — AI Plans, AI Sessions, iOS builds, workflow runs, GitHub pull requests, and GitLab merge requests — so anything that is running, stuck, failed, or waiting on you appears in one queue.
+The **Action Center** is the home screen at `/dashboard/action-center`. Its queue brings together AI Plans, AI Sessions, builds, workflow runs, GitHub pull requests, and GitLab merge requests. You can also include [dirty worktrees](#dirty-worktrees).
 
 Nothing is added by hand. The control plane derives the list from the current state of each resource, so an item disappears on its own as soon as the underlying work moves on.
 
@@ -49,13 +49,14 @@ Every item carries one **reason** badge. The reason also sets the item's positio
 | --- | --- | --- |
 | Answer needed | Amber | A pending question batch is waiting on your input. |
 | Blocked | Neutral | A workflow run is blocked, or a Plan or Session landed in a failed phase. |
-| Failed | Red | The resource finished in a failed state and has not been acknowledged. |
+| Failed | Red | A run or build failed and awaits acknowledgment, or a request has a failing pipeline. |
 | Ready to run | Blue | A successful build produced a runnable app that has never been deployed. |
 | Approval required | Amber | The connected account is requested to review a pull request or merge request. |
 | Ready to merge | Green | The provider confirms that the request can merge. |
+| Dirty | Amber | An available worktree has staged or unstaged changes. Enable these cards in [Settings](/system/settings#action-center-settings). |
 | Active | Green | Work is queued or in progress and needs nothing from you. |
 
-Questions, blocked or failed work, ready-to-run builds, approval requests, and merge-ready requests are grouped under **Needs attention**. Only **Active** items land in the **Active** section.
+All reasons except **Active** appear under **Needs attention**, in the order shown above.
 
 <AccordionGroup>
   <Accordion title="How “Blocked” is decided" icon="circle-exclamation">
@@ -79,7 +80,7 @@ Questions, blocked or failed work, ready-to-run builds, approval requests, and m
     The dismissal fingerprint includes the build ID. A newer successful build gets a different fingerprint and appears again.
   </Accordion>
   <Accordion title="How a failure is tracked" icon="fingerprint">
-    Each failed item gets a **failure fingerprint** built from its kind, id, generation, and the time it finished. Acknowledging stores that fingerprint and hides the item.
+    Each failed Plan, Session, build, or workflow run gets a **failure fingerprint** built from its kind, ID, generation, and the time it finished. Acknowledging stores that fingerprint and hides the item.
 
     Because the finish time is part of the fingerprint, a later failure of the same resource produces a new fingerprint and reappears. Acknowledging never suppresses a future failure.
   </Accordion>
@@ -92,13 +93,13 @@ Questions, blocked or failed work, ready-to-run builds, approval requests, and m
     Three badges under the title show the total item count, how many need attention, and how many are active. They reflect the whole queue, not just the page you have loaded.
   </Step>
   <Step title="Work the Needs attention section" icon="triangle-exclamation">
-    Items are already ordered by urgency — questions first, then blocked, failed, and ready-to-run. Each card links to the full Plan, Session, build, or run.
+    Start with the questions at the top. Select a card's title to open the resource, or use the actions on the card.
   </Step>
   <Step title="Answer any questions inline" icon="circle-question">
     Pick from the offered options, or type a **Custom answer** when the question allows one, then **Submit answer**. See below for the details.
   </Step>
   <Step title="Acknowledge failures you have handled" icon="check-double">
-    **Acknowledge** clears a failed item from the queue without touching the underlying resource.
+    **Acknowledge** clears a failed run or build from the queue. For a failed check on a request, [inspect the pipeline or run a workflow](#run-a-workflow-for-a-failed-pipeline).
   </Step>
   <Step title="Dismiss an unrun build" icon="xmark">
     **Dismiss** removes a ready-to-run build from the full or compact Action Center. The UI removes it immediately and refreshes the counters; a stale dismissal is rejected if the build stopped being the current eligible candidate.
@@ -121,6 +122,21 @@ Question batches come from Plans and Sessions directly, and from workflow runs b
   Answers are submitted for the whole batch at once. If a batch asks three questions, all three must be answered before you can submit.
 </Note>
 
+## Dirty worktrees
+
+To see uncommitted work across agents, open **System → Settings → Action Center** and enable **Show dirty worktrees under Needs attention**. If you want the cards only on the full page, clear **Also show dirty worktrees in the sidebar**. Select **Save settings**.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/light/action-center-dirty-worktrees.png" alt="Dirty worktree on Studio Mac with PR Review Assistant in the Quick actions menu" />
+  <img className="hidden dark:block" src="/images/dark/action-center-dirty-worktrees.png" alt="Dirty worktree on Studio Mac with PR Review Assistant in the Quick actions menu in dark theme" />
+</Frame>
+
+Each **Dirty** card identifies the repository, agent, path, and branch, or shows **Detached HEAD**. The card disappears when the worktree becomes clean or unavailable.
+
+The timestamp shows when the control plane first observed uncommitted changes. Staging files or scanning again preserves that time. After a clean report, the next change gets a new timestamp. For worktrees already dirty at upgrade, the initial timestamp comes from the last saved worktree update.
+
+Select the repository name or branch to [inspect the worktree](/worktrees/worktree-detail). On the full page, open **…** to run a **Standard** [workflow quick action](/workflows/workflow-detail#run-a-workflow-from-action-center) when one is available. The sidebar links to the worktree without this menu.
+
 ## Pull requests and merge requests
 
 <Frame>
@@ -136,13 +152,30 @@ Failed pipelines appear in **Needs attention**. A request also appears there wit
 
 Approving a request removes its review-category membership. Your own or assigned requests remain visible even when approved, so you can merge them. A dismissed or revoked approval makes a request eligible for the review queue again. Overall approval and your personal approval are separate: a request can still need other reviewers after you approve it.
 
-Open **System → Settings → Action Center** to configure shared preferences:
+### Run a workflow for a failed pipeline
+
+On a request with failed CI, open **…** in the full Action Center or the sidebar. Under **Quick actions**, select a **Failing pipeline** workflow and choose a trigger option if prompted. The workflow receives the [failure details](/workflows/workflow-detail#pass-failing-pipeline-details-to-a-workflow) for the request's head commit.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/light/action-center-failed-pipeline.png" alt="Pull request with a failed check and Diagnose CI failure in the Quick actions menu" />
+  <img className="hidden dark:block" src="/images/dark/action-center-failed-pipeline.png" alt="Pull request with a failed check and Diagnose CI failure in the Quick actions menu in dark theme" />
+</Frame>
+
+The menu appears only when the repository has an eligible workflow and the linked worktree is available on the request's source branch and commit. GitLab also needs a matching failed pipeline. GitHub can report a failure before it lists individual checks.
+
+Before starting a workflow from either kind of card, the control plane checks that the worktree is still available on the same branch and commit. If the check fails, refresh the queue and verify the checkout before trying again.
+
+## Shared settings
+
+Open **System → Settings → Action Center** to configure [shared preferences](/system/settings#action-center-settings).
 
 | Setting | Default | Behavior |
 | --- | --- | --- |
 | **Maximum request age (days)** | `30` | Excludes requests created more than this many days ago. Set `0` to disable the cutoff. Applies to the full and compact queues and the provider request totals. |
 | **Show my open requests in sidebar** | On | Includes the Mine category in the compact queue. |
 | **Show requests awaiting my approval in sidebar** | On | Includes requests awaiting your approval in the compact queue. |
+| **Show dirty worktrees under Needs attention** | Off | Adds a card for each available worktree with staged or unstaged changes. |
+| **Also show dirty worktrees in the sidebar** | On | Includes those cards in the compact queue when the first worktree setting is enabled. |
 | **Confirm before clearing all notifications** | On | Asks you to confirm before clearing the web notification sidebar. Dismissed notifications remain in history. |
 | **Show pull/merge request and Actions/Pipelines counters** | On | Shows provider totals in the web sidebar and enables their dedicated CI polling. |
 | **Show Dirty and Off Main counters** | On | Shows saved worktree totals in the web sidebar. |
@@ -198,7 +231,7 @@ The queue subscribes to an `actionCenterChanged` subscription and refetches when
 
 ## Discovery through MCP
 
-`get_action_center` reads this queue with `first` (1–200, default 50) and an optional `after` cursor. It returns active work, pending questions, blocked or failed resources, builds awaiting action, and pull or merge requests with provider status. It does not acknowledge or dismiss items.
+`get_action_center` reads this queue with `first` (1–200, default 50) and an optional `after` cursor. Pass `{"resourceKinds":["WORKTREE"]}` to list only dirty worktrees. The tool respects the visibility settings for the requested `surface` (`FULL` or `SIDEBAR`). It does not acknowledge or dismiss items.
 
 Use `global_search` to locate resources across the development environment. Its `query` is required and limited to 200 characters; `firstPerGroup` is 1–10 (default 5) and `relatedFirst` is 0–5 (default 3). Add these read-only tools to an [MCP preset](/system/tools#mcp-tool-presets) to help an AI find the resource it needs.
 
