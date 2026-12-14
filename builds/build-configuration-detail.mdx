@@ -29,6 +29,15 @@ The native app offers **Configurations** on Builds, with configuration details a
 
 Edit saved Android Gradle configurations from the repository's [Android App settings](/codebases/repository-detail). Android builds use a Gradle module and variant.
 
+## Set the default Xcode
+
+1. Choose a checkout and open **Edit build configuration**.
+2. Under **Xcode**, choose **Agent default** to follow each Mac's active Xcode, or select an installation to save its exact path. Use **Enter a path…** for a full Xcode installation the list missed.
+3. To use a different Xcode for one platform, edit that platform's settings and choose its installation. Choose **Use shared** to inherit the shared selection again.
+4. Save the configuration. Future builds use these defaults unless you [override Xcode in Start Build](/builds/builds#choose-xcode-for-one-build).
+
+The repository shares this configuration across Macs. If you pin `/Applications/Xcode-27.2.app`, every Mac that uses the pin needs Xcode at that path. A missing installation stops the build. Choose a one-time override on that Mac or update the saved path.
+
 ## Build history
 
 History is filtered to this saved configuration across its repository's worktrees and agents. Older records load in pages. Open a build to inspect its logs and artifacts.

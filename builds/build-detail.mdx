@@ -45,6 +45,8 @@ The picker starts on the build agent. Mac and Mac Catalyst builds launch there. 
 
 The platform, scheme, action, destination, commit, build ID, start and finish times, duration, and the build folder path on the agent.
 
+For Apple builds, **Xcode** shows the captured developer directory or **Agent default**. **Rebuild** reuses that choice even if you edit the saved configuration later. If a pinned installation moved, [start a build with a different Xcode](/builds/builds#choose-xcode-for-one-build).
+
 While a build is **Queued**, the web page shows its resource-blocking reason when one is available, such as an active build, AI Session, worktree move, or pending merge confirmation. It starts automatically when the conflicting operation releases its protection. GraphQL clients can read the same message from `Build.blockedReason`.
 
 A process cleanup warning appears alongside the build's original status. The agent keeps the captured artifacts and retries cleanup before releasing the worktree and output paths. See [Process cleanup warnings](/builds/builds#process-cleanup-warnings).

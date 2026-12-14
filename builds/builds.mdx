@@ -133,6 +133,26 @@ GraphQL clients can call `startBuilds` with one selection per platform. Each res
 
 The **Configurations** tab lists reusable configurations with their repositories, icons, and settings. Open a card to inspect or edit it and review its paginated history.
 
+## Choose Xcode for one build
+
+In **Start Build**, select a platform and open **Xcode**. The list comes from the Mac hosting the worktree. You can search by version, Apple build number, or installation path. Changing the selection refreshes the available destinations for that platform.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/light/build-start-xcode.png" alt="Start Build showing Xcode versions and installation paths on the selected Mac" />
+  <img className="hidden dark:block" src="/images/dark/build-start-xcode.png" alt="Xcode installation choices in Start Build in dark theme" />
+</Frame>
+
+| Choice | Effect |
+| --- | --- |
+| **Use configuration** | Use the platform override, if set, or the shared [configuration default](/builds/build-configuration-detail#set-the-default-xcode). |
+| **Agent default** | Use the Mac agent's active Xcode for this build, even if the configuration pins a different path. |
+| An installed Xcode | Use that installation for this platform and submission only. |
+| **Enter a path…** | Supply an absolute path on the build Mac, such as `/Applications/Xcode Beta.app` or `/Applications/Xcode Beta.app/Contents/Developer`. |
+
+You need a full Xcode installation. The standalone Command Line Tools package at `/Library/Developer/CommandLineTools` lacks `xcodebuild`. If the list is incomplete, enter the path directly. If the agent reports that it needs an update, update it before selecting a specific installation.
+
+The agent sets `DEVELOPER_DIR` for the build and its scripts. Other builds and the Mac's default stay unchanged. For **Test Without Building**, choose the same Xcode setting that produced the test products.
+
 ## Choose the server URL for a build
 
 The web and native **Start Build** sheets offer a **Server URL** selector with the name and URL on separate lines. It starts with the global default from [Settings](/system/settings#server-urls). Simulator destinations use **Simulator default**. Physical iPhone and iPad destinations, including generic iOS archives, use **Physical iOS build default**. Both inherit **Default server URL** when unset. Other destinations use the global default. Switching platforms or destination types updates the suggestion until you explicitly choose Local, Remote, or Proxy.
