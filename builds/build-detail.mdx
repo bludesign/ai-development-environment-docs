@@ -104,32 +104,34 @@ Once parsed you get totals — tests, passed, failed, skipped — and a browsabl
 
 ## Exporting an archive
 
-**Export archive** exports the captured `.xcarchive` on the build agent. Device exports can produce an IPA. Mac and Mac Catalyst exports can produce an app or installer package.
+Choose **Export archive** on a successful build to export the saved `.xcarchive` again without rebuilding. The agent writes the result locally, even when you select **App Store Connect**. Device exports can produce an IPA. Mac and Mac Catalyst exports can produce an app or installer package.
 
 <Steps>
   <Step title="Choose a distribution method" icon="box">
     Choose from the export methods available for the archive’s platform. Mac and Mac Catalyst support **Copy App**, **Developer ID**, and **App Store Connect**.
   </Step>
-  <Step title="Select the team and signing" icon="shield">
-    Pick a development team from those installed on the build agent, then a signing certificate — chosen automatically or named explicitly. **Parse project** reads the scheme's signable targets and matches installed provisioning profiles, giving you one profile selector per app and extension.
-
-    Toggle between **Show matching** and **Show all** profiles, and add a bundle identifier by hand if parsing missed one. Expired profiles and profiles that may not match a bundle are flagged.
-
+  <Step title="Choose how to sign the export" icon="shield">
+    Select a team and signing style. With **Automatic**, Xcode manages signing. With **Manual**, wait for the agent to inspect the archive, then review the signing certificate and the profile for each app and extension. If inspection fails, resolve the reported error and reopen the dialog.
   </Step>
-  <Step title="Set export options" icon="sliders">
-    Upload symbols, manage app version and build number, internal TestFlight only, strip Swift symbols, app thinning, iCloud container environment, and a distribution bundle identifier — as applicable to the chosen method.
+  <Step title="Check the profiles and export" icon="sliders">
+    Each profile must allow all the App Groups listed under its bundle. If several profiles match, select the one you want by UUID. **Show all** also lists incompatible profiles as disabled choices. Select **Export archive** when every required bundle has a compatible profile.
   </Step>
 </Steps>
 
-<Note>
-  The agent writes exports locally, including exports prepared for App Store Connect.
-</Note>
+<Frame>
+  <img className="block dark:hidden" src="/images/light/build-export-archive.png" alt="Manual export with separate development profiles for AcmeApp and its crash reporter extension, both using the same App Group" />
+  <img className="hidden dark:block" src="/images/dark/build-export-archive.png" alt="Manual export in dark theme with the shared App Group and a development profile for each bundle" />
+</Frame>
 
-<Warning>
-  When a signing identity is installed on only some of your signing-capable
-  agents, the page warns you — builds assigned to a machine without it will fail
-  to export.
-</Warning>
+For manual exports that require profiles, the agent keeps your explicit selections. For a missing mapping, it first looks for an installed, compatible copy of the profile embedded in the archive. Otherwise, it uses a compatible installed profile only if there is a single match. The export log records the resulting mappings. Your [saved configuration](/builds/build-configuration-detail#configure-archive-signing) and build snapshot stay unchanged.
+
+If signing fails, open **Runs and exports** to find the affected bundle and the reason. For example, if an extension needs an App Group, install a profile that allows that group on the build agent and retry **Export archive**. All selected profiles must accept the same team and signing certificate.
+
+### Re-export from the iOS app
+
+Open **Technical Details** on the build and review **Export settings (JSON)**. The editor starts with the most recent valid export settings, including any manual profile mappings. If none are available, it uses the settings saved in the build snapshot. Otherwise it defaults to automatic signing with `DEBUGGING` for device archives or `MAC_APPLICATION` for Mac and Mac Catalyst.
+
+Check the distribution method and the bundle identifiers in `provisioningProfiles`, then tap **Export Archive**. Refreshing the build keeps your edits.
 
 ## Installing over the air
 

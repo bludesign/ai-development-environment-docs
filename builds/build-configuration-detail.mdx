@@ -29,6 +29,25 @@ The native app offers **Configurations** on Builds, with configuration details a
 
 Edit saved Android Gradle configurations from the repository's [Android App settings](/codebases/repository-detail). Android builds use a Gradle module and variant.
 
+## Configure archive signing
+
+Choose **Archive** and enable **Automatically export successful archives** to save export settings. For a single build, use **Export when complete** in **Start Build**.
+
+1. Select the distribution method, team, and signing style. For **Manual** signing, choose a certificate or let Xcode choose one.
+2. Under **Provisioning profiles**, choose **Parse project**. Check the rows for the main app, extensions (including widgets and ExtensionKit targets), and nested apps such as a Watch app. Use **Add bundle identifier** if a target is missing.
+3. Review any unassigned rows. If several installed profiles match, choose a specific UUID. Check the agent availability warning before saving a signing identity that only some Macs have installed.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/light/build-configuration-signing.png" alt="Parsed targets with a selected App Store profile for AcmeApp and a choice of profiles for its crash reporter" />
+  <img className="hidden dark:block" src="/images/dark/build-configuration-signing.png" alt="Provisioning profiles in dark theme with a warning to choose the extension profile by UUID" />
+</Frame>
+
+Profiles with the same name and expiration date can allow different App Groups. In this example, check which profile grants the crash reporter access to the app's shared group before selecting its UUID.
+
+You can also configure symbol handling, version and build number management, TestFlight distribution, app thinning, the iCloud container environment, and the distribution bundle identifier where the method supports them.
+
+At export time, the agent checks the actual archive against the profiles installed on the build Mac. If an export fails, you can [retry the saved archive](/builds/build-detail#exporting-an-archive) and fix the configuration for future builds.
+
 ## Set the default Xcode
 
 1. Choose a checkout and open **Edit build configuration**.
