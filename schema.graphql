@@ -1386,6 +1386,15 @@ type Mutation {
     id: ID!
   ): Boolean!
 
+  """Lists Xcode installations on the worktree's build agent."""
+  discoverBuildXcodes(
+    """Worktree whose agent should inspect its Xcode installations."""
+    worktreeId: ID!
+
+    """Unique identifier for this discovery request."""
+    requestId: ID!
+  ): [BuildXcode!]!
+
   """Discovers build sources and returns discovered build sources."""
   discoverBuildSources(
     """Identifier of the worktree."""
@@ -7636,7 +7645,9 @@ type BuildConfiguration {
   """The default action associated with this build configuration."""
   defaultAction: BuildAction!
 
-  """The advanced settings associated with this build configuration."""
+  """
+  Shared build settings. xcodeDeveloperDir stores a pinned developer directory or null for the build agent's default.
+  """
   advancedSettings: JSON!
 
   """
@@ -7686,7 +7697,9 @@ type BuildPlatformConfiguration {
   """Action selected by default when starting this platform."""
   defaultAction: BuildAction
 
-  """Advanced and signing settings that override the shared values."""
+  """
+  Advanced and signing overrides. A missing xcodeDeveloperDir inherits the shared selection. Null selects the agent default.
+  """
   advancedSettings: JSON
 
   """Whether to export this platform's successful archives automatically."""
@@ -7718,7 +7731,9 @@ input BuildPlatformConfigurationInput {
   """Action selected by default when starting this platform."""
   defaultAction: BuildAction
 
-  """Advanced and signing settings that override the shared values."""
+  """
+  Advanced and signing overrides. Omit xcodeDeveloperDir to inherit, set an absolute Xcode app or developer path to pin, or set null for the agent default.
+  """
   advancedSettings: JSON
 
   """Whether to export this platform's successful archives automatically."""
@@ -8597,6 +8612,25 @@ type DiscoveredBuildSource {
   relativePath: String!
 }
 
+"""A full Xcode installation on the Mac that hosts a worktree."""
+type BuildXcode {
+  """Xcode marketing version."""
+  version: String!
+
+  """Apple build number distinguishing releases with the same version."""
+  buildNumber: String!
+
+  """
+  Absolute path to the installation's Contents/Developer directory on the agent.
+  """
+  developerDir: String!
+
+  """
+  Whether this installation is the agent's active choice without an override.
+  """
+  isDefault: Boolean!
+}
+
 """Represents a build source inspection in the GraphQL API."""
 type BuildSourceInspection {
   """The source associated with this build source inspection."""
@@ -8666,7 +8700,9 @@ input SaveBuildConfigurationInput {
   """The default action to use for the request."""
   defaultAction: BuildAction!
 
-  """The advanced settings to use for the request."""
+  """
+  Shared build settings. Set xcodeDeveloperDir to an absolute Xcode app or developer directory on the agent, or null for the agent default.
+  """
   advancedSettings: JSON
 
   """Whether auto export applies to the request."""
@@ -8741,6 +8777,11 @@ input CustomBuildConfigurationInput {
 
 """Values used to inspect build destinations."""
 input InspectBuildDestinationsInput {
+  """
+  Absolute Xcode app or developer directory on the agent. Omit to inherit the configuration or pass null for the agent default.
+  """
+  xcodeDeveloperDir: String
+
   """Identifier of the worktree to use."""
   worktreeId: ID!
 
@@ -8764,6 +8805,11 @@ input InspectBuildDestinationsInput {
 
 """Values used to inspect a build source."""
 input InspectBuildSourceInput {
+  """
+  Absolute Xcode app or developer directory on the agent. Defaults to the agent's active installation.
+  """
+  xcodeDeveloperDir: String
+
   """Identifier of the worktree to use."""
   worktreeId: ID!
 
@@ -8813,7 +8859,9 @@ input StartBuildInput {
   """The action to use for the request."""
   action: BuildAction
 
-  """The advanced settings to use for the request."""
+  """
+  One-time overrides. Omit xcodeDeveloperDir to inherit, set an absolute Xcode app or developer path to pin, or set null for the agent default.
+  """
   advancedSettings: JSON
 
   """Whether export when complete applies to the request."""
@@ -8837,7 +8885,9 @@ input StartBuildSelectionInput {
   """Action override for this build."""
   action: BuildAction
 
-  """Advanced settings override for this build."""
+  """
+  One-time overrides. Omit xcodeDeveloperDir to inherit, set an absolute Xcode app or developer path to pin, or set null for the agent default.
+  """
   advancedSettings: JSON
 
   """Whether to export this build's successful archive automatically."""
