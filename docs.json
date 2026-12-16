@@ -24,6 +24,7 @@
             "icon": "gauge",
             "pages": [
               "dashboard",
+              "profile",
               {
                 "group": "Apps",
                 "pages": ["apps/apps", "apps/app-detail", "apps/import-export"]
