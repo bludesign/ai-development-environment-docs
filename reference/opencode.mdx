@@ -3,12 +3,12 @@ title: "OpenCode 2"
 description: "Install OpenCode 2 for managed runs, migrate configuration, and answer native forms in the web and iOS apps."
 ---
 
-AI Development Environment requires OpenCode `>=2.1.1 <3` on each agent machine that runs OpenCode plans or sessions. The agent uses `@opencode/client` 2.1.1, and the Linux agent image includes `@opencode/cli` 2.1.1.
+AI Development Environment requires OpenCode `>=2.1.1 <3` on each agent machine that runs OpenCode plans or sessions. The agent uses `@opencode/client` 2.5.1, and the Linux agent image includes `@opencode/cli` 2.5.1.
 
 ## Install and connect a provider
 
 ```bash
-npm install -g @opencode/cli@2.1.1
+npm install -g --min-release-age=2 @opencode/cli@2.5.1
 opencode --version
 opencode auth login
 ```

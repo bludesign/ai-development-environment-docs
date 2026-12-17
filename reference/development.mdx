@@ -11,7 +11,7 @@ This page covers running from source. To install a release instead, see the [Qui
 
 | Requirement                                 | Notes                                                                                                                          |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Node.js 24.16 or newer, in the Node 24 line | Enforced by the `engines` field in both `package.json` files. CI pins 24.18.0                                                  |
+| Node.js 26.15.1 or newer in the Node 26 line | Enforced by the `engines` field in both `package.json` files. CI pins 26.15.1                                                  |
 | macOS                                       | Needed for the control agent, iOS builds, signing, and Keychain credential storage. The control plane alone also runs on Linux |
 | Xcode and its command line tools            | Only if you plan to run iOS builds or signing operations                                                                       |
 | Git                                         | The agent shells out to it for every codebase, worktree, and fetch operation                                                   |
@@ -177,8 +177,8 @@ Tests live beside the code they cover as `*.test.ts` and `*.test.tsx`. The suite
 
 | Command                  | What it does                                                                |
 | ------------------------ | --------------------------------------------------------------------------- |
-| `npm run upgrade:check`  | Lists available dependency updates, skipping releases newer than 48 hours.  |
-| `npm run upgrade`        | Applies them and reinstalls.                                                |
+| `npm run upgrade:check`  | Checks root and workspace packages and shows releases still in the 48-hour delay.  |
+| `npm run upgrade`        | Updates eligible packages and refreshes the lockfile.                                                |
 | `npm run schema:copy`    | Copies the composed GraphQL schema into the docs project.                   |
 | `npm run schema:publish` | Publishes the schema to Apollo GraphOS using `APOLLO_KEY`.                  |
 | `npm run clean`          | Removes `.next`, coverage, generated sources, and the development database. |
