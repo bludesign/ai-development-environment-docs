@@ -6996,6 +6996,9 @@ type Query {
   Load linked requests and their merge options for the current page scope.
   """
   worktreeMergeCandidates(
+    """Choose the request list. Omit appId and agentId for ACTION_CENTER."""
+    surface: WorktreeMergeSurface = WORKTREES
+
     """Limit candidates to repositories attached to this app."""
     appId: ID
 
@@ -7007,7 +7010,10 @@ type Query {
   Load active Bulk Merge batches and the most recent completed batch for this exact page scope.
   """
   worktreeMergeBatches(
-    """App scope, or null for the global worktrees page."""
+    """Choose the batch history. Omit appId and agentId for ACTION_CENTER."""
+    surface: WorktreeMergeSurface = WORKTREES
+
+    """App scope, or null for global Worktrees and Action Center."""
     appId: ID
 
     """Global agent focus, if any."""
@@ -28109,6 +28115,15 @@ enum WorktreeMergeProvider {
   GITLAB
 }
 
+"""The page that owns a Bulk Merge selection and its retained results."""
+enum WorktreeMergeSurface {
+  """Global or app Worktrees, optionally filtered by Active Agent."""
+  WORKTREES
+
+  """Linked requests in the full Action Center across all agents and pages."""
+  ACTION_CENTER
+}
+
 """Whether a Bulk Merge batch is still processing rows."""
 enum WorktreeMergeBatchStatus {
   """
@@ -28208,7 +28223,10 @@ type WorktreeMergeBatch {
   """Stable identifier of this submission."""
   id: ID!
 
-  """App scope, or null for the global worktrees page."""
+  """Page where the batch was submitted."""
+  surface: WorktreeMergeSurface!
+
+  """App scope, or null for global Worktrees and Action Center."""
   appId: ID
 
   """Global agent focus at submission time, if any."""
@@ -28311,7 +28329,12 @@ input StartWorktreeMergeBatchInput {
   """Idempotency identifier for this exact ordered submission and scope."""
   requestId: ID!
 
-  """App scope, or null for the global worktrees page."""
+  """
+  Page where the requests were reviewed. Omit appId and agentId for ACTION_CENTER.
+  """
+  surface: WorktreeMergeSurface = WORKTREES
+
+  """App scope, or null for global Worktrees and Action Center."""
   appId: ID
 
   """Global agent focus, if any."""

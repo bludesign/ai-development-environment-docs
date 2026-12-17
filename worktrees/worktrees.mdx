@@ -478,6 +478,8 @@ The native iOS app offers the same selection and progress sheets from global and
 
 Select **Bulk Merge** beside **Bulk Sync** on Worktrees or an app’s Worktrees tab. The web and iOS sheets use the current app and **Active Agent** scope. Search and display filters on the Worktrees list do not change which checkouts appear in the sheet.
 
+To review requests from the full queue across all agents, open [**Bulk Merge** in the web Action Center](/dashboard#bulk-merge). Return to the page where you started the batch to see its progress and results.
+
 <Frame>
   <img className="block dark:hidden" src="/images/light/worktree-bulk-merge.png" alt="Bulk Merge review with selected GitHub and GitLab requests in light theme" />
   <img className="hidden dark:block" src="/images/dark/worktree-bulk-merge.png" alt="Bulk Merge review with selected GitHub and GitLab requests in dark theme" />
@@ -503,7 +505,7 @@ Reopen **Bulk Merge** after the batch finishes to see its results. A confirmed m
   <img className="hidden dark:block" src="/images/dark/worktree-bulk-merge-results.png" alt="Bulk Merge results with a confirmed merge and a skipped request in dark theme" />
 </Frame>
 
-GraphQL clients can use `worktreeMergeCandidates` to review readiness, `startWorktreeMergeBatch` to submit a selection, and `worktreeMergeBatch` or `worktreeMergeBatches` to read progress. Reuse the same request ID to recover the result of an interrupted submission for the same scope and settings.
+[GraphQL clients](/graphql/overview#bulk-merge) can use `worktreeMergeCandidates` to review readiness, `startWorktreeMergeBatch` to submit a selection, and `worktreeMergeBatch` or `worktreeMergeBatches` to read progress. Reuse the same request ID to recover the result of an interrupted submission for the same scope and settings.
 
 ## Bulk Change Branch
 

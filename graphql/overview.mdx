@@ -143,6 +143,34 @@ For requests, the local repository ID requires an available checkout matching th
 
 Call `triggerWorkflow` with the selected `workflowId`, `resourceKind: "WORKTREE"`, and `worktree.id` as `resourceId`. To guard against a changed checkout, pass both `branch` and `headSha` from the worktree or request in `input.expectedWorktree`. Pass `branch: null` for a detached HEAD and `headSha: null` for an unknown commit. If the checkout changes or becomes unavailable, the control plane rejects the launch. Refresh the queue before retrying.
 
+### Bulk Merge
+
+Use the same `surface` on `worktreeMergeCandidates`, `worktreeMergeBatches`, and the `StartWorktreeMergeBatchInput` you pass to `startWorktreeMergeBatch`. The optional `WorktreeMergeSurface` enum has two values.
+
+| `surface` | Requests and batch history |
+| --- | --- |
+| `WORKTREES` (default) | [Worktrees](/worktrees/worktrees#bulk-merge) uses the global list unless you supply `appId`, `agentId`, or both. |
+| `ACTION_CENTER` | [Action Center](/dashboard#bulk-merge) includes eligible requests linked to worktrees across all agents and all pages of the full queue. Omit `appId` and `agentId`. |
+
+```graphql
+query ActionCenterBulkMerge {
+  worktreeMergeCandidates(surface: ACTION_CENTER) {
+    worktreeId
+    requestKey
+    requestTitle
+    reviewedHeadSha
+    reviewedTargetBranch
+    blockedReason
+  }
+  worktreeMergeBatches(surface: ACTION_CENTER) {
+    id
+    status
+  }
+}
+```
+
+`worktreeMergeBatches` returns active batches and the most recent completed batch for that scope. Action Center and global Worktrees have separate histories even when you omit both IDs. Use `worktreeMergeBatch(id:)` to check an individual batch.
+
 ### Worktree review status
 
 `worktreeReviewStatus(worktreeId:)` returns live GitHub or GitLab review details independently of saved reviewer preferences. It accepts linked open, closed, and merged requests. It requires control-plane authentication and rejects stale worktree/request associations.

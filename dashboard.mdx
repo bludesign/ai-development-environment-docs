@@ -176,6 +176,21 @@ Failed pipelines appear in **needs attention**. A request also appears there wit
 
 Approving a request removes its review-category membership. Your own or assigned requests remain visible even when approved, so you can merge them. A dismissed or revoked approval makes a request eligible for the review queue again. Overall approval and your personal approval are separate: a request can still need other reviewers after you approve it.
 
+### Bulk Merge
+
+In the web app, open the full Action Center page and select **Bulk Merge** beside **Refresh Pull Requests**. The sheet lists GitHub pull requests and GitLab merge requests linked to worktrees across all agents. It covers the entire queue, including pages you haven't loaded. The [request age limit](#shared-settings) still applies.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/light/action-center-bulk-merge.png" alt="Bulk Merge review on the full Action Center in light theme" />
+  <img className="hidden dark:block" src="/images/dark/action-center-bulk-merge.png" alt="Bulk Merge review on the full Action Center in dark theme" />
+</Frame>
+
+Choose requests individually or use **Select all ready**. If several checkouts share a request, choose one to handle its follow-up actions. Review each checkout’s [merge settings and follow-ups](/worktrees/worktrees#bulk-merge), then select **Merge N requests**.
+
+Blocked requests show the reason you can’t select them. If a queued request leaves Action Center or loses merge readiness, the control plane skips it and continues with the next request.
+
+Choose **Continue in background** to return to the queue. Use **View progress** while the batch runs or reopen **Bulk Merge** for the latest results. Action Center keeps its [batch history](/graphql/overview#bulk-merge) separate from Worktrees.
+
 ### Run a workflow for a failed pipeline
 
 On a request with failed CI, open **…** in the full Action Center or the sidebar. Under **Quick actions**, select a **Failing pipeline** workflow and choose a trigger option if prompted. The workflow receives the [failure details](/workflows/workflow-detail#pass-failing-pipeline-details-to-a-workflow) for the request's head commit.
@@ -278,7 +293,7 @@ The sidebar hides unapproved requests and requests with pipelines in progress by
 
 ## Refresh pull requests
 
-On the full Action Center page, **Refresh Pull Requests** sits beside **Refresh**. It refreshes GitHub pull requests and GitLab merge requests directly from their providers, including CI checks and approval state. Ordinary **Refresh** reloads the queue. The native iOS Action Center provides the same actions.
+On the full Action Center page, select **Refresh Pull Requests** to fetch the latest CI checks and approval state directly from GitHub and GitLab. Ordinary **Refresh** reloads the queue. The native iOS Action Center provides both refresh actions.
 
 Select a request’s number to open it in GitHub or GitLab. **Rebase needed** or behind badges identify requests whose source branch needs updating. A request can remain in the compact sidebar when it needs a rebase and meets the existing pipeline, approval, age, and account rules; merging stays subject to provider readiness.
 
