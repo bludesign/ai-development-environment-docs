@@ -9173,7 +9173,7 @@ type SigningProfile {
   appGroups: [String!]
 }
 
-"""A bundle inside an archive that needs its own provisioning profile."""
+"""A bundle inside an archive that can have its own provisioning profile."""
 type ArchiveBundle {
   """Identifier of the related bundle."""
   bundleId: String!
@@ -9199,6 +9199,11 @@ type ArchiveBundle {
 
   """Platform of this bundle, which may differ from the archive's host app."""
   platform: String
+
+  """
+  Whether macOS entitlements other than App Groups require provisioning, when known.
+  """
+  hasRestrictedEntitlements: Boolean
 }
 
 """

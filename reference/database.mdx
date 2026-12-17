@@ -50,6 +50,7 @@ WAL mode means the database is three files, not one: `production.db`, `productio
 | Domain                  | Representative models                                                                                            |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Authentication          | `User`, `Session`, `Account`, `Verification`, `ApiKey`, `AuthSettings`                                           |
+| User preferences        | `AppearancePreference`                                                                                           |
 | Apps                    | `App`, `AppRepository`                                                                                           |
 | Agents and jobs         | `Agent`, `AgentJob`, `AgentJobLog`, `AgentEnrollmentToken`, `AgentAuditEvent`                                    |
 | Execution coordination  | `OperationHolder`, `OperationResource`, `OperationAdmissionLane`                                               |
@@ -64,6 +65,8 @@ WAL mode means the database is three files, not one: `production.db`, `productio
 | Jira                    | `JiraSettings`, `JiraProject`, `JiraCacheEntry`, `JiraCachedTicket`, `JiraWebhookDelivery`                       |
 | Skills                  | `Skill`, `SkillGroup`, `SkillSyncRun`, `SkillDeployment`, `SkillInstallation`                                    |
 | Tools and credentials   | `ExternalMcpServer`, `McpToolPreset`, `ToolCallAudit`, `Credential`                                              |
+
+The first time you save [**Pure Black**](/system/settings#appearance), the control plane creates an `AppearancePreference` row keyed by `userId`. Until then, `pureBlack` defaults to `false`. Later changes update the same row. Deleting the user also deletes the row.
 
 There are no Prisma enums — SQLite has no native enum type — so status and kind columns are strings constrained in application code.
 

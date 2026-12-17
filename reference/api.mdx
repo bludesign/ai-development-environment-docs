@@ -7,7 +7,7 @@ The control plane exposes three programmable surfaces, all of them thin adapters
 
 | Surface                 | Endpoint                                                                                           | Use it for                                         |
 | ----------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| [GraphQL](#graphql)     | `POST /api/graphql`, plus a WebSocket for subscriptions                                            | Everything. This is what the dashboard itself uses |
+| [GraphQL](#graphql)     | `POST /api/graphql`, plus a WebSocket for subscriptions                                            | Dashboard queries, mutations, and live updates     |
 | [REST](#rest-endpoints) | `/api/codebases`, `/api/telemetry/*`, `/api/public/crashes`, `/api/dsyms`, `/api/ios/apns-devices` | Narrow integrations with route-specific security   |
 | [MCP](#mcp)             | `/api/mcp`                                                                                         | Giving an AI client a scoped set of tools          |
 
@@ -405,6 +405,7 @@ The dashboard and the control agents use a handful of further routes. They are p
 
 | Endpoint                                                             | Used by                                                             |
 | -------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `GET` / `PATCH /api/preferences/appearance`                           | Reading and saving your [appearance preference](#appearance-preference) |
 | `POST` / `GET /api/run-attachments`, `GET /api/run-attachments/{id}` | Uploading and fetching files attached to an AI run                  |
 | `GET /api/agent/run-attachments/{id}`                                | An agent fetching an attachment for a run it is executing           |
 | `GET /api/agent/dsyms/{id}/dwarf`                                    | A macOS agent fetching a DWARF file for a crash it is symbolicating |
@@ -420,6 +421,15 @@ The dashboard and the control agents use a handful of further routes. They are p
   `/api/ios/enrollment/start` and `/api/ios/devices/export.tsv` in particular
   must never be added to a Cloudflare Access bypass.
 </Warning>
+
+#### Appearance preference
+
+The [**Pure Black** switch](/system/settings#appearance) uses the signed-in account’s [user session](/reference/authentication#credential-behavior). Both requests use the account ID from that session. API keys and agent credentials cannot access this endpoint.
+
+- `GET /api/preferences/appearance` returns the saved preference or `{"pureBlack":false}` if you haven’t set one. The response includes `Cache-Control: private, no-store`.
+- `PATCH /api/preferences/appearance` accepts `{"pureBlack":true}` to enable Pure Black or `{"pureBlack":false}` to restore the standard dark theme. It returns the saved value in the same format.
+
+The endpoint returns `400` for invalid JSON, a missing or non-boolean `pureBlack`, or extra fields such as `userId`. It returns `401` for a missing or expired session and `403` for cross-origin requests that rely on a session cookie.
 
 ### Public endpoints
 
