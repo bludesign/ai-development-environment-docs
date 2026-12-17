@@ -59,6 +59,11 @@ enum ActionCenterReason {
   """The worktree has staged or unstaged changes."""
   DIRTY_WORKTREE
 
+  """
+  The worktree has commits ahead of its base on a non-default branch and the provider confirmed there is no open pull or merge request.
+  """
+  WORKTREE_WITHOUT_REQUEST
+
   """Indicates active as the reason."""
   ACTIVE
 }
@@ -192,6 +197,9 @@ type ActionCenterItem {
 
   """The reason associated with this action center item."""
   reason: ActionCenterReason!
+
+  """An additional visible reason when a worktree matches both preferences."""
+  secondaryReason: ActionCenterReason
 
   """Identifier of the related resource."""
   resourceId: ID!
@@ -440,6 +448,16 @@ type ActionCenterSettings {
   showDirtyWorktreesInSidebar: Boolean!
 
   """
+  Show non-default branches with commits ahead of their base and no open pull or merge request, as verified by the provider.
+  """
+  showWorktreesWithoutRequestInActionCenter: Boolean!
+
+  """
+  Also include these worktrees without an open request in the sidebar when enabled in Action Center.
+  """
+  showWorktreesWithoutRequestInSidebar: Boolean!
+
+  """
   Exclude requests created more than this many days ago; zero disables the cutoff.
   """
   maximumRequestAgeDays: Int!
@@ -483,6 +501,16 @@ input SaveActionCenterSettingsInput {
   Also include dirty worktrees in the sidebar when enabled in Action Center.
   """
   showDirtyWorktreesInSidebar: Boolean
+
+  """
+  Show non-default branches with commits ahead of their base and no open pull or merge request, as verified by the provider.
+  """
+  showWorktreesWithoutRequestInActionCenter: Boolean
+
+  """
+  Also include these worktrees without an open request in the sidebar when enabled in Action Center.
+  """
+  showWorktreesWithoutRequestInSidebar: Boolean
 
   """
   Exclude requests created more than this many days ago; zero disables the cutoff.

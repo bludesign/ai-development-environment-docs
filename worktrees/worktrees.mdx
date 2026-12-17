@@ -24,7 +24,7 @@ Your search, changes filter, branch filter, grouping, and layout are saved in th
 
 The web sidebar's **Dirty** counter opens `/dashboard/worktrees?changes=dirty&branches=all`. **Off Main** opens `/dashboard/worktrees?changes=all&branches=non-default`. These URL parameters take precedence over remembered changes and branch filters, and the resulting selection is saved in the browser. Other filters and active-agent scope still apply. Changing a filter updates its URL parameter when present. See [Worktree counters](/dashboard#worktree-counters) for how the totals are calculated.
 
-To track individual worktrees with uncommitted changes, enable [dirty worktrees in Action Center](/dashboard#dirty-worktrees). The full queue lets you run eligible **Standard** workflows directly from a **Dirty** card.
+In [Action Center settings](/system/settings#action-center-settings), you can track [dirty worktrees](/dashboard#dirty-worktrees) and [worktrees with commits but no open PR or MR](/dashboard#worktrees-without-an-open-request) independently. The **Off Main** counter can include worktrees that lack the **No open PR/MR** badge. That badge requires a named branch with commits ahead of its base and a successful GitHub or GitLab check. Run eligible **Standard** workflows from either kind of card on the full Action Center page.
 
 ### Loading and retrying details
 
