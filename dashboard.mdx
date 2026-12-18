@@ -45,7 +45,7 @@ Archived Plans, Sessions, and workflow runs are excluded entirely.
 
 ## Why an item appears
 
-The queue groups items by reason and shows the most recent items first within each priority. Both worktree reasons have the same priority. A worktree that matches both appears once with two badges.
+The queue groups items by reason and shows the most recent items first within each priority. Both worktree reasons have the same priority. A worktree that matches both appears once with two reason badges.
 
 | Reason | Badge | Meaning |
 | --- | --- | --- |
@@ -130,8 +130,8 @@ Question batches come from Plans and Sessions directly, and from workflow runs b
 To find committed work you might want to submit for review, open [**System → Settings → Action Center**](/system/settings#action-center-settings). Select **Show off-main worktrees with commits and no open PR/MR under needs attention**. Clear **Also show these worktrees in the sidebar** if you want these cards only on the full page. Select **Save settings**.
 
 <Frame>
-  <img className="block dark:hidden" src="/images/light/action-center-worktrees-without-request.png" alt="Two worktrees with no open PR/MR. One is also dirty. The other has a Review changes workflow in its Quick actions menu." />
-  <img className="hidden dark:block" src="/images/dark/action-center-worktrees-without-request.png" alt="Two worktrees with no open PR/MR in dark theme. One is also dirty. The other has a Review changes workflow in its Quick actions menu." />
+  <img className="block dark:hidden" src="/images/light/action-center-worktrees-without-request.png" alt="Two worktrees with no open PR/MR. The dirty worktree has two active Review changes runs. The other shows Review changes in its Quick actions menu." />
+  <img className="hidden dark:block" src="/images/dark/action-center-worktrees-without-request.png" alt="Two worktrees with no open PR/MR in dark theme. The dirty worktree has two active Review changes runs. The other shows Review changes in its Quick actions menu." />
 </Frame>
 
 The control plane shows **No open PR/MR** when all three conditions hold.
@@ -142,24 +142,32 @@ The control plane shows **No open PR/MR** when all three conditions hold.
 
 If the repository has no connected provider or the lookup fails, the control plane omits this badge. Select **Refresh Pull Requests** to check again after restoring the connection.
 
-Select the repository or branch to [open the worktree](/worktrees/worktree-detail). On the full page, open **… → Quick actions** to run an eligible [Standard workflow](/workflows/workflow-detail#run-a-workflow-from-action-center). The sidebar links to the worktree without the workflow menu.
+Select the repository or branch to [open the worktree](/worktrees/worktree-detail). On the full page, you can also [start and manage workflow quick actions](#manage-worktree-quick-actions).
 
-When you enable both worktree categories, a branch with uncommitted edits can show **Dirty** and **No open PR/MR** on one card. It counts once. Each queue shows only the badges you enabled there. The timestamp shows when the worktree was created unless the card also shows **Dirty**.
+When you enable both worktree categories, a branch with uncommitted edits can show **Dirty** and **No open PR/MR** on one card. It counts once. Each queue shows only the worktree reasons you enabled there. The timestamp shows when the worktree was created unless the card also shows **Dirty**.
 
 ## Dirty worktrees
 
 To see uncommitted work across agents, open **System → Settings → Action Center** and enable **Show dirty worktrees under needs attention**. If you want the cards only on the full page, clear **Also show dirty worktrees in the sidebar**. Select **Save settings**.
 
 <Frame>
-  <img className="block dark:hidden" src="/images/light/action-center-dirty-worktrees.png" alt="Dirty worktree on Studio Mac with PR Review Assistant in the Quick actions menu" />
-  <img className="hidden dark:block" src="/images/dark/action-center-dirty-worktrees.png" alt="Dirty worktree on Studio Mac with PR Review Assistant in the Quick actions menu in dark theme" />
+  <img className="block dark:hidden" src="/images/light/action-center-dirty-worktrees.png" alt="Dirty worktree with the Review changes badge menu open, showing Pause, Cancel run, and View." />
+  <img className="hidden dark:block" src="/images/dark/action-center-dirty-worktrees.png" alt="Dirty worktree in dark theme with the Review changes badge menu open, showing Pause, Cancel run, and View." />
 </Frame>
 
 Each **Dirty** card identifies the repository, agent, path, and branch, or shows **Detached HEAD**. This badge works without a connected provider. Once the worktree is clean, **Dirty** disappears. The card stays visible if it still qualifies for **No open PR/MR**.
 
 The timestamp shows when the control plane first observed uncommitted changes. Staging files or scanning again preserves that time. After a clean report, the next change gets a new timestamp. For worktrees already dirty at upgrade, the initial timestamp comes from the last saved worktree update.
 
-Select the repository name or branch to [inspect the worktree](/worktrees/worktree-detail). On the full page, open **…** to run a **Standard** [workflow quick action](/workflows/workflow-detail#run-a-workflow-from-action-center) when one is available. The sidebar links to the worktree without this menu.
+Select the repository name or branch to [inspect the worktree](/worktrees/worktree-detail).
+
+## Manage worktree quick actions
+
+On the full Action Center page, open **… → Quick actions** on a **Dirty** or **No open PR/MR** card to start an eligible [Standard workflow](/workflows/workflow-detail#run-a-workflow-from-action-center). The sidebar links to the worktree without these controls.
+
+Each active quick action has a blue spinner badge beside the worktree reasons, even if you started it from another page. When the same workflow has multiple active runs, the badge shows the count. For example, **Review changes 2** means two runs of **Review changes** are active on this worktree.
+
+Select the badge to **View** the run, **Pause** it when available, or **Cancel run**. If several runs are active, choose the action under the run number you want. Queued and paused runs keep the badge visible. It disappears when the last active run ends.
 
 ## Pull requests and merge requests
 
