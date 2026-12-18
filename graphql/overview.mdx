@@ -95,7 +95,7 @@ Arguments, return types, deprecations, and a sample response are listed on each 
 
 ### Action Center quick actions
 
-Use `actionCenter` to find worktrees with local changes and requests with failing CI. The [shared settings](/reference/api#action-center-and-sidebar-preferences) hide dirty worktrees by default. Subscribe to `actionCenterChanged` and refetch this query when it fires.
+Use `actionCenter` to find dirty worktrees, branches with commits and no open pull or merge request, and requests with failing CI. Enable either worktree category in the [shared settings](/reference/api#action-center-and-sidebar-preferences). Both are off by default. Subscribe to `actionCenterChanged` and refetch this query when it fires.
 
 ```graphql
 query ActionCenterTargets($after: String) {
@@ -103,9 +103,13 @@ query ActionCenterTargets($after: String) {
     resourceKinds: [WORKTREE, PULL_REQUEST, MERGE_REQUEST]
     after: $after
   ) {
+    needsAttentionCount
     items {
+      key
       resourceKind
       reason
+      secondaryReason
+      status
       updatedAt
       worktree { id codebaseRepositoryId branch headSha }
       request {
@@ -124,18 +128,48 @@ query ActionCenterTargets($after: String) {
 }
 ```
 
-Check `reason` on each item, since the query also returns requests with passing or pending checks. For the two cases below, call `workflowQuickActions` with `resourceKind: "WORKTREE"` and the corresponding `kind` and `repositoryId`. Skip the lookup if the repository ID is null.
+When a worktree matches both categories on the requested surface, [Action Center](/dashboard) returns one item with `reason: DIRTY_WORKTREE`, `secondaryReason: WORKTREE_WITHOUT_REQUEST`, and `status: "DIRTY"`. It counts once in `needsAttentionCount`. If you hide dirty worktrees in the sidebar, the same worktree can appear there with `reason: WORKTREE_WITHOUT_REQUEST` and `status: "NO_OPEN_REQUEST"`.
+
+Check both reason fields. Call `workflowQuickActions` once per matching item with `resourceKind: "WORKTREE"` and the corresponding `kind` and `repositoryId`. Skip the lookup if the repository ID is null.
 
 | Item | `kind` | `repositoryId` |
 | --- | --- | --- |
-| [Dirty worktree](/dashboard#dirty-worktrees) with reason `DIRTY_WORKTREE` | `STANDARD` | `worktree.codebaseRepositoryId` |
+| Worktree with `DIRTY_WORKTREE` or `WORKTREE_WITHOUT_REQUEST` | `STANDARD` | `worktree.codebaseRepositoryId` |
 | [Request with failing CI](/dashboard#run-a-workflow-for-a-failed-pipeline) with reason `FAILED` | `FAILING_PIPELINE` | `request.codebaseRepositoryId` |
 
-For dirty worktrees, `updatedAt` tracks when the control plane first observed the worktree as dirty. Staging files or scanning again keeps that timestamp until the worktree is clean.
+For `DIRTY_WORKTREE`, `updatedAt` tracks when the control plane first observed the worktree as dirty. Staging files or scanning again keeps that timestamp until the worktree is clean. When `WORKTREE_WITHOUT_REQUEST` is the primary reason, `updatedAt` uses the worktree's creation time.
 
 For requests, the local repository ID requires an available checkout matching the request's branch and commit. GitHub can report a failure with an empty `failingPipelines` list. GitLab requires an identified failed pipeline for the action. Pass the list in `sessionData.worktree.failingPipelines` for [pipeline workflows](/workflows/workflow-detail#pass-failing-pipeline-details-to-a-workflow).
 
 Call `triggerWorkflow` with the selected `workflowId`, `resourceKind: "WORKTREE"`, and `worktree.id` as `resourceId`. To guard against a changed checkout, pass both `branch` and `headSha` from the worktree or request in `input.expectedWorktree`. Pass `branch: null` for a detached HEAD and `headSha: null` for an unknown commit. If the checkout changes or becomes unavailable, the control plane rejects the launch. Refresh the queue before retrying.
+
+### Bulk Merge
+
+Use the same `surface` on `worktreeMergeCandidates`, `worktreeMergeBatches`, and the `StartWorktreeMergeBatchInput` you pass to `startWorktreeMergeBatch`. The optional `WorktreeMergeSurface` enum has two values.
+
+| `surface` | Requests and batch history |
+| --- | --- |
+| `WORKTREES` (default) | [Worktrees](/worktrees/worktrees#bulk-merge) uses the global list unless you supply `appId`, `agentId`, or both. |
+| `ACTION_CENTER` | [Action Center](/dashboard#bulk-merge) includes eligible requests linked to worktrees across all agents and all pages of the full queue. Omit `appId` and `agentId`. |
+
+```graphql
+query ActionCenterBulkMerge {
+  worktreeMergeCandidates(surface: ACTION_CENTER) {
+    worktreeId
+    requestKey
+    requestTitle
+    reviewedHeadSha
+    reviewedTargetBranch
+    blockedReason
+  }
+  worktreeMergeBatches(surface: ACTION_CENTER) {
+    id
+    status
+  }
+}
+```
+
+`worktreeMergeBatches` returns active batches and the most recent completed batch for that scope. Action Center and global Worktrees have separate histories even when you omit both IDs. Use `worktreeMergeBatch(id:)` to check an individual batch.
 
 ### Worktree review status
 

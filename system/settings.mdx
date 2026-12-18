@@ -24,7 +24,7 @@ When `CREDENTIAL_VAULT_READ_ONLY=true`, credential-backed fields and destructive
 
 ## Appearance
 
-Turn on **Pure Black** to give the page, header, and terminal black backgrounds in dark mode. Cards and menus stay dark gray so you can distinguish them from the page. **Pure Black** is off by default.
+Turn on **Pure Black** to give the page and terminal black backgrounds in dark mode. The sticky header matches the sidebars in both themes. With **Pure Black** on, the header, sidebars, cards, and menus stay dark gray. **Pure Black** is off by default.
 
 The web dashboard follows your system’s color scheme. If you turn on **Pure Black** in light mode, the page stays light until your system switches to dark mode.
 
@@ -284,11 +284,20 @@ Removing these settings hides the Actions Cache page until it is reconfigured.
 ## Action Center settings
 
 <Frame>
-  <img className="block dark:hidden" src="/images/light/settings-action-center.png" alt="Action Center settings with dirty worktree cards turned off and the sidebar option disabled" />
-  <img className="hidden dark:block" src="/images/dark/settings-action-center.png" alt="Action Center settings with the default dirty worktree preferences in dark theme" />
+  <img className="block dark:hidden" src="/images/light/settings-action-center.png" alt="Action Center settings with both worktree categories off and their sidebar options checked but disabled" />
+  <img className="hidden dark:block" src="/images/dark/settings-action-center.png" alt="Action Center settings in dark theme with both worktree categories off and their sidebar options checked but disabled" />
 </Frame>
 
-**Show dirty worktrees under Needs attention** is off by default. Turn it on to include [dirty worktrees](/dashboard#dirty-worktrees) in the web queue. The **Also show dirty worktrees in the sidebar** checkbox starts checked and becomes available when you enable the first setting. Clear it to keep the cards on the full page only. These options leave the **Dirty** and **Off Main** counters unchanged.
+Choose which worktrees appear under **needs attention** in the web [Action Center](/dashboard). Both categories start off. Each has a separate sidebar checkbox that starts checked and becomes available when you enable its category.
+
+| Setting | When a worktree qualifies | Sidebar option |
+| --- | --- | --- |
+| **Show dirty worktrees under needs attention** | The worktree has [staged or unstaged changes](/dashboard#dirty-worktrees). | **Also show dirty worktrees in the sidebar** |
+| **Show off-main worktrees with commits and no open PR/MR under needs attention** | A non-default branch has commits ahead of its base, and GitHub or GitLab confirms [there is no open request](/dashboard#worktrees-without-an-open-request). Pushed and unpushed commits both count. | **Also show these worktrees in the sidebar** |
+
+Clear a sidebar checkbox to keep that category on the full page only. Select **Save settings**. A worktree that qualifies for both categories appears once, with the badges enabled for that view. These preferences leave the **Dirty** and **Off Main** counters unchanged.
+
+If the control plane cannot verify a branch's request status, it skips **No open PR/MR** for that branch. You can still see **Dirty** if the worktree has local changes and you enabled that category.
 
 **Action Center** settings are shared by the web and native iOS apps. Set **Maximum request age (days)** to limit requests by creation date; the default is `30`, and `0` disables the cutoff. This cutoff applies to the full and compact queues and to the **Pull Reqs** and **Merge Reqs** totals in the web sidebar, labeled **Pull Requests** and **Merge Requests** in native **Status Center**.
 

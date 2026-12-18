@@ -61,7 +61,7 @@ Choose where you can start the workflow from a button or menu.
   <Step title="Choose an action type" icon="arrow-pointer">
     | Type | Where the action appears |
     | --- | --- |
-    | **Standard** | Alongside the normal worktree actions and on **Dirty** cards in the full Action Center |
+    | **Standard** | Alongside the normal worktree actions and on **Dirty** and **No open PR/MR** cards in the full Action Center |
     | **Merge conflict** | Starts while a worktree rebase is stopped on conflicts; active runs remain accessible after resolution |
     | **Failing pipeline** | In the **Pipeline failing** box on a worktree and on matching requests with failed CI in the full and Mini Action Center |
     | **GitHub Actions** | In matching GitHub pipeline and job menus |
@@ -88,7 +88,7 @@ On web worktree cards and table rows, a running merge-conflict action keeps its 
 
 To offer a workflow in [Action Center](/dashboard), add a **Resource manual** or **Resource manual choice** trigger for **Worktree**. Publish the workflow, enable it, and choose one of these quick action types.
 
-- For **Standard**, turn on **Show dirty worktrees under Needs attention** in [Action Center settings](/system/settings#action-center-settings). Use the full page to run the workflow on a [dirty worktree](/dashboard#dirty-worktrees). The sidebar only links to the worktree.
+- For **Standard**, enable [dirty worktrees](/dashboard#dirty-worktrees), [worktrees with commits but no open request](/dashboard#worktrees-without-an-open-request), or both in [Action Center settings](/system/settings#action-center-settings). On the full page, a card with both reasons has one **Quick actions** menu. Select the spinner badge beside the reasons to [manage active runs](/dashboard#manage-worktree-quick-actions). The sidebar links to the worktree without these controls.
 - For **Failing pipeline**, the linked worktree must be available and match the request's source branch and head commit. GitLab also requires a failed pipeline for that commit on the source branch or merge request.
 
 Open the card's **…** menu and select a workflow under **Quick actions**. If it offers choices, select one or use **Run** when a plain trigger is also available. If the worktree becomes unavailable or its branch or head commit changes, the control plane rejects the launch. Refresh Action Center and check the worktree before trying again.

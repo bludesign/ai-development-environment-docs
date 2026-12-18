@@ -134,7 +134,14 @@ Subscribe to `agentRunChanged(runId:)` and refetch the agent list and open trans
 
 Read `actionCenterSettings`, save with `saveActionCenterSettings(input:)`, and subscribe to `actionCenterSettingsChanged` for the saved values. Include `maximumRequestAgeDays`, `showMyRequestsInSidebar`, and `showReviewRequestsInSidebar` on every save. Omit optional fields to preserve their saved values.
 
-Set `showDirtyWorktreesInActionCenter` to `true` to include available worktrees with staged or unstaged changes in the queue. This setting defaults to `false`. The `SIDEBAR` surface requires both this setting and `showDirtyWorktreesInSidebar` (default `true`). See [Action Center quick actions](/graphql/overview#action-center-quick-actions) for a query example.
+Each worktree category has two switches. Enable the first to include matching worktrees in `actionCenter(surface: FULL)`. The `SIDEBAR` surface includes a category only when both switches are on.
+
+| Available worktrees | Action Center (default `false`) | Sidebar (default `true`) |
+| --- | --- | --- |
+| Staged or unstaged changes | `showDirtyWorktreesInActionCenter` | `showDirtyWorktreesInSidebar` |
+| Non-default branch with commits ahead of its base and no open PR or MR | `showWorktreesWithoutRequestInActionCenter` | `showWorktreesWithoutRequestInSidebar` |
+
+Pushed and unpushed commits both count. The control plane requires a successful GitHub or GitLab branch lookup to confirm there is no open request. An open request still disqualifies the branch even if the request falls outside `maximumRequestAgeDays` or your sidebar filters. An unverified branch can still appear for staged or unstaged changes. See [Action Center quick actions](/graphql/overview#action-center-quick-actions) for a query example.
 
 `showWorktreeCountsInSidebar` controls worktree counters independently of queue visibility. It defaults to `true`, as do `confirmClearAllNotifications` and `showIntegrationCountsInSidebar`.
 
@@ -443,9 +450,13 @@ The catalog spans agents, builds, codebases, worktrees, commands, workflows, run
 
 Available providers and external discovery affect the live catalog. Use its schemas to check each tool's availability and inputs. See the [grouped capability coverage](/system/tools#capability-coverage).
 
-### Find dirty worktrees
+### Find worktrees in Action Center
 
-Call `get_action_center` with `{"resourceKinds":["WORKTREE"]}` to list items with reason `DIRTY_WORKTREE`. The tool respects the [shared queue preferences](#action-center-and-sidebar-preferences). To change them, read `get_action_center_settings`, edit `showDirtyWorktreesInActionCenter` or `showDirtyWorktreesInSidebar`, and pass the resulting `settings` object as `input` to `save_action_center_settings`.
+Call `get_action_center` with `{"resourceKinds":["WORKTREE"]}` to list worktrees on the `FULL` surface. Add `"surface":"SIDEBAR"` to apply the sidebar switches. Pass `page.nextCursor` as `after` to fetch the next page with the same filters.
+
+To find branches with no open request, keep entries in `page.items` where either `reason` or `secondaryReason` is `WORKTREE_WITHOUT_REQUEST`. A worktree that also matches `DIRTY_WORKTREE` appears once with both reasons.
+
+To change the [shared queue preferences](#action-center-and-sidebar-preferences), call `get_action_center_settings` and edit the returned `settings` object. For example, set `showWorktreesWithoutRequestInActionCenter` to `true` and `showWorktreesWithoutRequestInSidebar` to `false` to show that category only on the full page. Pass the edited object as `input` to `save_action_center_settings`.
 
 ### Reviewed automation requests
 

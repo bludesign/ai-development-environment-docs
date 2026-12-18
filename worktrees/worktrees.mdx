@@ -24,7 +24,7 @@ Your search, changes filter, branch filter, grouping, and layout are saved in th
 
 The web sidebar's **Dirty** counter opens `/dashboard/worktrees?changes=dirty&branches=all`. **Off Main** opens `/dashboard/worktrees?changes=all&branches=non-default`. These URL parameters take precedence over remembered changes and branch filters, and the resulting selection is saved in the browser. Other filters and active-agent scope still apply. Changing a filter updates its URL parameter when present. See [Worktree counters](/dashboard#worktree-counters) for how the totals are calculated.
 
-To track individual worktrees with uncommitted changes, enable [dirty worktrees in Action Center](/dashboard#dirty-worktrees). The full queue lets you run eligible **Standard** workflows directly from a **Dirty** card.
+In [Action Center settings](/system/settings#action-center-settings), you can track [dirty worktrees](/dashboard#dirty-worktrees) and [worktrees with commits but no open PR or MR](/dashboard#worktrees-without-an-open-request) independently. The **Off Main** counter can include worktrees that lack the **No open PR/MR** badge. That badge requires a named branch with commits ahead of its base and a successful GitHub or GitLab check. Run eligible **Standard** workflows from either kind of card on the full Action Center page.
 
 ### Loading and retrying details
 
@@ -478,6 +478,8 @@ The native iOS app offers the same selection and progress sheets from global and
 
 Select **Bulk Merge** beside **Bulk Sync** on Worktrees or an app’s Worktrees tab. The web and iOS sheets use the current app and **Active Agent** scope. Search and display filters on the Worktrees list do not change which checkouts appear in the sheet.
 
+To review requests from the full queue across all agents, open [**Bulk Merge** in the web Action Center](/dashboard#bulk-merge). Return to the page where you started the batch to see its progress and results.
+
 <Frame>
   <img className="block dark:hidden" src="/images/light/worktree-bulk-merge.png" alt="Bulk Merge review with selected GitHub and GitLab requests in light theme" />
   <img className="hidden dark:block" src="/images/dark/worktree-bulk-merge.png" alt="Bulk Merge review with selected GitHub and GitLab requests in dark theme" />
@@ -503,7 +505,7 @@ Reopen **Bulk Merge** after the batch finishes to see its results. A confirmed m
   <img className="hidden dark:block" src="/images/dark/worktree-bulk-merge-results.png" alt="Bulk Merge results with a confirmed merge and a skipped request in dark theme" />
 </Frame>
 
-GraphQL clients can use `worktreeMergeCandidates` to review readiness, `startWorktreeMergeBatch` to submit a selection, and `worktreeMergeBatch` or `worktreeMergeBatches` to read progress. Reuse the same request ID to recover the result of an interrupted submission for the same scope and settings.
+[GraphQL clients](/graphql/overview#bulk-merge) can use `worktreeMergeCandidates` to review readiness, `startWorktreeMergeBatch` to submit a selection, and `worktreeMergeBatch` or `worktreeMergeBatches` to read progress. Reuse the same request ID to recover the result of an interrupted submission for the same scope and settings.
 
 ## Bulk Change Branch
 

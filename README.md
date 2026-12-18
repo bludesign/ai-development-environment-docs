@@ -23,7 +23,7 @@ Every page is an MDX file with YAML frontmatter (`title`, `description`). Pages 
 Install the Mintlify CLI and run it from the repository root, where `docs.json` lives:
 
 ```bash
-npm i -g mint
+npm i -g --min-release-age=2 mint@4.3.174
 ```
 
 ```bash
