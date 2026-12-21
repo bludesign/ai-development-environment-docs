@@ -8,20 +8,25 @@ description: "Monitor workflow runs across registered GitHub codebases."
   <img className="hidden dark:block" src="/images/dark/actions.png" alt="GitHub Actions page in dark theme" />
 </Frame>
 
-The **GitHub Actions** page at `/github/actions` is a cross-repository run history. It merges the workflow runs of every registered GitHub codebase into one list, links each run back to the pull request, ticket, and worktree it came from, and lets you drill from a run down to an individual step — then retry, cancel, or set up a rule that retries for you.
+The **GitHub Actions** page at `/github/actions` is a cross-repository run history. Find runs linked to your pull requests, inspect the jobs and steps that ran, and retry or cancel eligible work.
 
 Runs come from the codebases you have registered whose origin is on github.com. Nothing appears until at least one exists.
 
 ## Filtering
 
+The initial scope comes from [Action Center settings](/system/settings#action-center-settings). By default you see runs linked to pull requests you authored, including closed and merged requests. Changing the scope here affects only this view.
+
 | Filter | Behavior |
 | --- | --- |
+| **Run scope** | Choose **My pull requests**, **My pull requests and checked-out branches**, or **All workflow runs**. Runs on default or protected branches qualify through an authored request or the all-runs view. |
 | **Repository** | All repositories, or one registered codebase repository, chosen from a searchable dropdown. Long names show an ellipsis; hover to see the full name. |
 | **Branch** | An exact branch name — available once a single repository is selected |
 | **Pipeline** | One workflow, chosen from the workflows seen in the loaded runs — also single-repository only |
-| **Latest only** | Enabled by default. Keeps the newest run for each repository, workflow, GitHub event, and branch combination. Clear it to restore the complete run history. |
+| **Latest only** | Regular visits show the newest matching run for each repository, workflow, event, and branch. Opening the **Actions** counter clears this filter for that visit. |
 
-Filters are written into the page URL, so a filtered view can be bookmarked or shared, and links from a pull request's **View all** button arrive with the repository and branch already set. Because **Latest only** is the default, it is omitted from the URL while enabled; disabling it adds `latest=false`. Runs load 25 visible results at a time and are grouped under the day they were created. The server skips older duplicates while filling each page, and **Load more** fetches the next page.
+Bookmark or share the URL to keep your filters. Clearing **Latest only** adds `latest=false`. A link that targets a specific branch or workflow without a scope opens **All workflow runs** so you can see the target even if someone else authored the pull request.
+
+Runs are grouped by day. Each page shows up to 25 results after applying the scope and **Latest only**. If a page has few or no matches, use **Load more** to look further back in the history.
 
 <Note>
   When one repository in a multi-repository view fails to load — a revoked token, a repository the token cannot see, a GitHub outage — the page lists that repository's error and still shows the runs it could load.
@@ -40,7 +45,7 @@ Filters are written into the page URL, so a filtered view can be bookmarked or s
 
 Expanding a run loads its jobs; expanding a job shows its steps in order with their statuses. A run whose branch has a worktree here is tinted with that worktree's highlight color.
 
-The sidebar's **Actions** count includes active and queued runs across registered repositories. Failed and other completed runs do not contribute to that count, even when a cached observation still reports them as running. The history can show completed runs alongside active ones.
+The sidebar’s **Actions** counter beside **Pull Reqs** includes active and queued runs in the saved scope. If two runs of the same workflow are active on one branch, both count. Failed and other completed runs do not contribute to that count, even when a cached observation still reports them as running. The history can show completed runs alongside active ones.
 
 ## Acting on a run
 

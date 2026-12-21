@@ -284,8 +284,8 @@ Removing these settings hides the Actions Cache page until it is reconfigured.
 ## Action Center settings
 
 <Frame>
-  <img className="block dark:hidden" src="/images/light/settings-action-center.png" alt="Action Center settings with both worktree categories off and their sidebar options checked but disabled" />
-  <img className="hidden dark:block" src="/images/dark/settings-action-center.png" alt="Action Center settings in dark theme with both worktree categories off and their sidebar options checked but disabled" />
+  <img className="block dark:hidden" src="/images/light/settings-action-center.png" alt="Action Center settings with integration counters enabled and both pipeline scope options off" />
+  <img className="hidden dark:block" src="/images/dark/settings-action-center.png" alt="Action Center settings in dark theme with integration counters enabled and both pipeline scope options off" />
 </Frame>
 
 Choose which worktrees appear under **needs attention** in the web [Action Center](/dashboard). Both categories start off. Each has a separate sidebar checkbox that starts checked and becomes available when you enable its category.
@@ -305,14 +305,18 @@ Independently choose **Show my open requests in sidebar** and **Show requests aw
 
 The review queue and review-category totals exclude requests you have approved, even when other reviewers still need to approve. Your own requests remain visible and counted after approval so you can merge them. A request belonging to both categories counts once. The settings cover both GitHub and GitLab.
 
-The web activity totals show **Pull Reqs** and **Actions** for GitHub, **Merge Reqs** and **Pipelines** for GitLab, and both pairs when both providers are configured. Native iOS keeps the full **Pull Requests** and **Merge Requests** labels. **Actions** counts running and queued GitHub CI work. **Pipelines** counts active GitLab pipelines for your merge requests and checked-out branches; the request age cutoff does not limit them. See [Sidebar and iOS totals](/dashboard#sidebar-and-ios-totals) for count and availability details.
+The web activity totals show **Pull Reqs** and **Actions** for GitHub, **Merge Reqs** and **Pipelines** for GitLab, and both pairs when both providers are configured. Native iOS keeps the full **Pull Requests** and **Merge Requests** labels. The request age cutoff does not limit either CI counter. See [Sidebar and iOS totals](/dashboard#sidebar-and-ios-totals) for details.
 
-Three additional settings control the web sidebar. All are enabled by default:
+| Setting | Default | Behavior |
+| --- | --- | --- |
+| **Confirm before clearing all notifications** | On | Ask before clearing the notification sidebar. Cleared notifications remain in history. |
+| **Show pull/merge request and Actions/Pipelines counters** | On | Show provider totals. Turning this off stops dedicated sidebar CI polling and clears its cached counts. Action Center and notification polling continue. |
+| **Show all pipelines** | Off | Include everyone’s runs across all branches in the configured repositories and projects. This overrides the checkout option and preserves its value. |
+| **Include checked-out branches** | Off | Also include runs on branches checked out in a codebase or worktree. Exclude default and protected branches from these extra matches. |
+| **Show Dirty and Off Main counters** | On | Show worktree totals and links to the corresponding changes and branch filters. |
 
-| Setting | Behavior |
-| --- | --- |
-| **Confirm before clearing all notifications** | Opens a confirmation menu before clearing the notification sidebar. Turn it off to clear with one click. Notifications remain in history. |
-| **Show pull/merge request and Actions/Pipelines counters** | Shows provider request and CI totals. Turning it off stops dedicated sidebar CI polling and clears its cached counts. Action Center and notification polling continue. |
-| **Show Dirty and Off Main counters** | Shows worktree totals and links to the corresponding changes and branch filters. Turning it off also skips the worktree-count queries. |
+With both pipeline options off, the counters include only active runs linked to pull or merge requests you authored. Open, merged, and closed requests qualify. Someone else can start a qualifying run. A run that matches both a request and a checkout counts once.
+
+The same two options set the initial scope on [GitHub Actions](/github/actions) and [GitLab Pipelines](/gitlab/pipelines), even when you hide the counters. You can change the scope on either page without changing these settings.
 
 Select **Save settings** to apply changes. Saved preferences update open web sidebars immediately through live updates. See [Worktree counters](/dashboard#worktree-counters) and [Notifications](/notifications#history).

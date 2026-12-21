@@ -8,7 +8,17 @@ description: "Filter GitLab pipelines, inspect staged jobs and retry history, an
   <img className="hidden dark:block" src="/images/dark/gitlab-pipelines.png" alt="GitLab pipelines table in dark theme" />
 </Frame>
 
-The **GitLab Pipelines** page at `/gitlab/pipelines` shows pipelines for a managed GitLab project. The default scope includes pipelines for your merge requests and branches checked out on managed agents. Select **My Merge Requests** to include only your requests, or **All Pipelines** to include other pipelines. These scopes are independent of who triggered a pipeline. Select a project, filter by branch, status, or source, and use pagination to inspect older pipelines. The URL retains these filters so you can reopen or share the same view. On the web, long project names show an ellipsis in the selector; hover over the selection or an option to read the full namespace and project name.
+The **GitLab Pipelines** page at `/gitlab/pipelines` shows one managed project at a time. The sidebar counts active pipelines across enabled projects. The page also includes completed pipelines.
+
+## Find pipelines
+
+Open the project picker and type part of a project name or namespace. The initial pipeline scope comes from [Action Center settings](/system/settings#action-center-settings). By default you see pipelines linked to merge requests you authored, including closed and merged requests, regardless of who started the pipeline.
+
+Under **Pipeline scope**, choose **My merge requests only**, **My merge requests and checked-out branches**, or **All pipelines**. The checkout option adds branches checked out in codebases and worktrees, excluding default and protected branches. The page keeps your filter choices in the URL so you can share a view without changing the saved defaults.
+
+- Filter by branch or source to narrow the results.
+- Check one or more statuses to include any of them. For example, select **Failed** and **Canceled** to find pipelines to retry. Clear the selection to show every status.
+- Choose **25**, **50**, **100**, **150**, or **200** items per page. The first visit shows 25. Your browser remembers the size you choose.
 
 ## Inspect a pipeline
 
@@ -33,6 +43,20 @@ External statuses appear in the **external** stage with an **External** badge an
 
 Actions stay disabled while their request is running. After an action succeeds, the pipeline and job details refresh. Use **Refresh jobs** to retry a failed detail request. Pipeline variables are supported by `createGitLabPipeline` in the API; the web run field accepts a ref.
 
+## Retry or cancel several pipelines
+
+<Frame>
+  <img className="block dark:hidden" src="/images/light/gitlab-pipelines-edit.png" alt="GitLab pipeline selection with bulk Retry and Cancel controls" />
+  <img className="hidden dark:block" src="/images/dark/gitlab-pipelines-edit.png" alt="GitLab pipeline selection with bulk Retry and Cancel controls in dark theme" />
+</Frame>
+
+1. Select **Edit** to reveal the row checkboxes.
+2. Choose individual pipelines or use the header checkbox to select the current page. Pipelines on other pages stay unselected.
+3. Check the count on **Retry** or **Cancel**. Each button applies only to pipelines that support that action. For example, if three pipelines can only be retried and two can only be canceled, selecting **Retry** leaves the other two untouched.
+4. Review the results. A pipeline can become ineligible while you are selecting rows. Check any uncertain result in GitLab before sending another request.
+
+Select **Done** to leave selection mode. Changing the page or filters clears your selection.
+
 ## Follow live progress
 
 Pipeline events and reconnects refresh visible data. Active pipeline lists and expanded details also refresh at the configured GitLab pipeline polling interval, with a minimum of 30 seconds. Hidden browser tabs stop these reads and refresh when visible again. Completed detail panels stop polling.
@@ -49,6 +73,6 @@ Signed webhook events trigger retry processing. Server polling also reconciles e
 
 ## Data and API
 
-`gitlabPipelines` accepts project, pagination, ref, status, and source filters. `gitlabPipeline` loads full timing; `gitlabPipelineJobs` follows provider pagination and includes retry history. These provider details are cached and logged by the control plane. The pipeline views do not download job logs or artifacts.
+`gitlabPipelines` accepts project, scope, pagination, ref, and source filters. Use `statuses` to match any of several statuses or `status` for a single one. The default `perPage` is 25 and the maximum is 200. `gitlabPipeline` loads full timing; `gitlabPipelineJobs` follows provider pagination and includes retry history. These provider details are cached and logged by the control plane. The pipeline views do not download job logs or artifacts.
 
 See [API cache](/gitlab/cache) and [Troubleshooting GitLab](/gitlab/troubleshooting) for stale data, rate limits, and connection failures.
