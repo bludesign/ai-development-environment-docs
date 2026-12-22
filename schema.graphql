@@ -436,6 +436,14 @@ type ActionCenterSettings {
   """
   showIntegrationCountsInSidebar: Boolean!
 
+  """Include all users' runs in both counters and initial page filters."""
+  showAllPipelines: Boolean!
+
+  """
+  Also include checked-out branches unless default, protected, or already covered by all pipelines.
+  """
+  includeCheckedOutBranches: Boolean!
+
   """Show dirty worktree and non-default branch counters in the sidebar."""
   showWorktreeCountsInSidebar: Boolean!
 
@@ -490,6 +498,14 @@ input SaveActionCenterSettingsInput {
   Show provider request and CI counters and enable their dedicated polling.
   """
   showIntegrationCountsInSidebar: Boolean
+
+  """
+  Show runs from all users and branches. Overrides the checkout preference.
+  """
+  showAllPipelines: Boolean
+
+  """Include checked-out branches other than default or protected branches."""
+  includeCheckedOutBranches: Boolean
 
   """Show dirty worktree and non-default branch counters in the sidebar."""
   showWorktreeCountsInSidebar: Boolean
@@ -2462,6 +2478,9 @@ type Mutation {
   Retry or cancel eligible native and external work. jobId selects one external status.
   """
   runGitLabPipelineAction(
+    """Skip pipelines without eligible work when processing a selection."""
+    skipIneligible: Boolean = false
+
     """Project id."""
     projectId: ID!
 
@@ -5445,6 +5464,11 @@ type Query {
 
   """Returns a GitHub actions workflow run page."""
   githubActionsWorkflowRuns(
+    """
+    Filter by authored pull requests and eligible checkouts. Omit to include all runs.
+    """
+    scope: GitHubActionsScope
+
     """The source used to filter or perform the operation."""
     source: GitHubRequestSource!
 
@@ -5744,6 +5768,9 @@ type Query {
 
     """Filter by pipeline status."""
     status: GitLabPipelineStatus
+
+    """Match any selected status. An empty list includes every status."""
+    statuses: [GitLabPipelineStatus!]
 
     """Filter by trigger source."""
     source: String
@@ -13532,6 +13559,22 @@ type SidebarUsageHistory {
   collectedAt: String
 }
 
+"""
+Select workflow runs by their relationship to the connected GitHub account.
+"""
+enum GitHubActionsScope {
+  """Runs associated with pull requests authored by the connected account."""
+  MINE
+
+  """
+  Authored pull requests plus checked-out branches other than default or protected branches.
+  """
+  RELEVANT
+
+  """Runs from all users and branches."""
+  ALL
+}
+
 """Values supported for GitHub pull request."""
 enum GitHubPullRequestScope {
   """Limits the operation to mine."""
@@ -15889,7 +15932,9 @@ enum GitLabProjectScope {
 
 """The requests and checked-out branches whose pipelines are included."""
 enum GitLabPipelineScope {
-  """The current user's merge requests and checked-out branches."""
+  """
+  Authored merge requests plus checked-out branches other than default or protected branches.
+  """
   RELEVANT
 
   """Only the current user's merge requests."""
@@ -17581,6 +17626,9 @@ type ExternalPipelineExecution {
 
 """Git lab pipeline action result."""
 type GitLabPipelineActionResult {
+  """True when the selected pipeline no longer had eligible work."""
+  skipped: Boolean!
+
   """Pipeline."""
   pipeline: GitLabPipeline!
 

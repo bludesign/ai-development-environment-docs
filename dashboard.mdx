@@ -227,6 +227,8 @@ Open **System → Settings → Action Center** to configure [shared preferences]
 | **Also show these worktrees in the sidebar** | On | Includes **No open PR/MR** in the compact queue when you enable that category. |
 | **Confirm before clearing all notifications** | On | Asks you to confirm before clearing the web notification sidebar. Dismissed notifications remain in history. |
 | **Show pull/merge request and Actions/Pipelines counters** | On | Shows provider totals in the web sidebar and enables their dedicated CI polling. |
+| **Show all pipelines** | Off | Include runs from all users and branches in the CI counters and initial page filters. |
+| **Include checked-out branches** | Off | Add runs on checked-out branches other than default and protected branches. **Show all pipelines** overrides this choice. |
 | **Show Dirty and Off Main counters** | On | Shows saved worktree totals in the web sidebar. |
 
 The two request-category switches are independent. Turning either off leaves its category available in the full Action Center and in the provider request totals. Queue counts and pagination reflect the selected surface, including filtering before a page is read. Dedicated GitHub and GitLab request lists retain their own filters.
@@ -245,15 +247,24 @@ The bottom-left web sidebar shows activity totals alongside spend and disk statu
 | --- | --- | --- |
 | **Actions** | **Actions** | Items in the full Action Center queue. |
 | **Pull Reqs** | **Pull Requests** | Open GitHub requests in **Mine** (authored or assigned), plus requests awaiting your approval. |
-| **Actions** | **Actions** | GitHub Actions workflow runs that are running or queued to start across your managed repositories. |
+| **Actions** | **Actions** | Active GitHub workflow runs in the saved pipeline scope. |
 | **Merge Reqs** | **Merge Requests** | Open GitLab requests you authored, plus requests awaiting your approval. |
-| **Pipelines** | **Pipelines** | Active GitLab pipelines from your managed projects, including preparing, queued, running, and canceling pipelines. |
+| **Pipelines** | **Pipelines** | Active GitLab pipelines in the saved scope across enabled projects. |
 
 With provider counters enabled, the GitHub request and **Actions** counters appear when GitHub is configured. The GitLab request and **Pipelines** counters appear when GitLab is configured. Connecting both providers shows all four counters; a configured provider with no matching activity shows `0`.
 
 A request that is both yours and awaiting your review counts once. Review requests leave the total after you approve them, even if other reviewers still need to approve. Your own or assigned requests remain counted after approval. The saved **Maximum request age (days)** applies to both request counters: the default is `30`, and `0` includes every age. The compact queue's two visibility switches do not change these totals.
 
-Completed runs and pipelines in **Manual** or **Scheduled** states are excluded from the active CI totals. These totals refresh in the background and through live updates. During a temporary provider failure, the control plane retains the last successful count for the same connection. A configured provider shows `—` until its count is available.
+By default, the **Actions** counter beside **Pull Reqs** and the **Pipelines** counter include runs linked to requests you authored, even after those requests merge or close. Change the scope under [Action Center settings](/system/settings#action-center-settings). These options leave the separate Action Center queue unchanged.
+
+Open the GitHub **Actions** counter to see all matching runs with **Latest only** cleared. The GitLab counter totals all enabled projects, while the Pipelines page shows one project at a time. Both pages can show completed runs alongside active ones.
+
+| Counter | Statuses that count as active |
+| --- | --- |
+| GitHub **Actions** | In progress, queued, requested, waiting, pending |
+| GitLab **Pipelines** | Created, waiting for resource, waiting for callback, preparing, pending, running, canceling |
+
+Completed runs and GitLab pipelines in **Manual** or **Scheduled** states are excluded. These totals refresh in the background and through live updates. During a temporary provider failure, the control plane retains the last successful count for the same connection and scope. A configured provider shows `—` until its count is available.
 
 ### Worktree counters
 
@@ -286,7 +297,7 @@ Use `global_search` to locate resources across the development environment. Its 
 
 ## Sidebar request filters
 
-The sidebar hides unapproved requests and requests with pipelines in progress by default. Change either option under [Settings → Action Center](/system/settings#action-center). Failed/error/timed-out pipelines remain visible even when approval is outstanding. These settings do not filter this full Action Center page.
+The sidebar hides unapproved requests and requests with pipelines in progress by default. Change either option under [Settings → Action Center](/system/settings#action-center-settings). Failed/error/timed-out pipelines remain visible even when approval is outstanding. These settings do not filter this full Action Center page.
 
 ## Related pages
 
